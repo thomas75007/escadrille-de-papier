@@ -1,0 +1,51 @@
+# Escadrille de papier
+
+Mini-jeu de bataille d'avions en papier, vu de dessus, dans une salle de classe. Tout tient dans un seul fichier, `index.html`, sans installation ni compilation.
+
+## Lancer le jeu
+
+Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. Une connexion sert uniquement à charger les polices Google Fonts ; sans elle, le jeu utilise des polices de remplacement.
+
+## Modes
+
+- **Escadrilles** : des vagues d'ennemis, avec une grue en origami comme boss toutes les cinq vagues.
+- **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
+
+## Commandes
+
+| Action | Tactile | Clavier |
+|---|---|---|
+| Piloter | Glisser le doigt | Flèches ou ZQSD |
+| Changer d'arme | Boutons du bas | 1, 2, 3 |
+| Bombe à encre | Bouton Bombe | Espace |
+| Pause | Bouton pause | P ou Échap |
+| Son | Bouton son | M |
+
+Le tir est automatique. La souris permet aussi de piloter.
+
+## Armes
+
+Les points se cumulent dans les deux modes et débloquent les armes.
+
+| Arme | Déblocage | Effet |
+|---|---|---|
+| Trombones | Dès le début | Tir rapide, munitions illimitées |
+| Boulettes | 1 500 points | Tir en éventail |
+| Crayons | 4 000 points | Tête chercheuse, 3 au départ, 6 au maximum |
+| Bombe à encre | 8 000 points | Efface les tirs ennemis, aveugle l'as en duel |
+
+Un tir ennemi suffit à détruire un crayon en vol. En duel, les obstacles l'arrêtent aussi. Carreau peut lancer un crayon par duel, Le Major deux.
+
+## Modifier les réglages
+
+Dans le script de `index.html` :
+
+- `LOCKS` : seuils de déblocage des armes
+- `WEAPONS` : cadence et munitions maximales
+- `FOES` : ennemis du mode Escadrilles
+- `ACES` : adversaires du mode Duel
+- `MAPS` : obstacles de chaque arène
+
+## Sauvegarde
+
+La progression est enregistrée dans le navigateur (`localStorage`). Elle ne suit pas d'un appareil à l'autre.
