@@ -443,7 +443,7 @@ function stepD(dt){
  }else if((G.next-=dt)<0){
   return over(true);
  }
- for(const s of G.shots){if(s.k===2)seek(s,[e],dt);s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<FOES[e.k].r+s.r+2){s.t=0;hurtAce(s.d)}}
+ for(const s of G.shots){if(s.k===2)seek(s,[e],dt);s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<FOES[e.k].r+s.r+2){s.t=0;hurtAce(s.k===2?Math.ceil(e.top*.55):s.d)}}
  for(const b of G.bul){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;if(p.inv<=0&&Math.hypot(b.x-p.x,b.y-p.y)<14){b.t=0;hit();if(state!=='play')return}}
  for(const s of G.pens){
   seek(s,[p],dt,300,2.8);s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;

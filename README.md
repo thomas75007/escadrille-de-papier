@@ -31,7 +31,7 @@ Les points se cumulent dans les deux modes et débloquent les armes.
 |---|---|---|
 | Trombones | Dès le début | Tir rapide, munitions illimitées |
 | Boulettes | 1 500 points | Tir en éventail |
-| Crayons | 4 000 points | Tête chercheuse, 3 au départ, 6 au maximum |
+| Crayons | 4 000 points | Tête chercheuse, 3 au départ, 6 au maximum ; enlève 55 % de la résistance d'un as en duel |
 | Bombe à encre | 8 000 points | Efface les tirs ennemis, aveugle l'as en duel |
 
 Un tir ennemi suffit à détruire un crayon en vol. En duel, les obstacles l'arrêtent aussi. Carreau peut lancer un crayon par duel, Le Major deux.
