@@ -80,7 +80,7 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0
   <div id="modes">
    <button data-m="waves"><b>Escadrilles</b>Des vagues d'avions et un boss. Glisse pour te déplacer.<small id="rw"></small></button>
    <button data-m="duel"><b>Duel</b>Choisis ton adversaire parmi cinq as. Glisse pour donner le cap.<small id="rd"></small></button>
-   <button data-m="vs"><b>Duel à deux</b>Affronte un ami, chacun sur son téléphone, avec un code.</button>
+   <button data-m="vs"><b>Duel contre un ami</b>Chacun sur son téléphone, avec un code.</button>
   </div>
   <div id="aces" hidden></div>
   <div id="net" hidden></div>
@@ -133,12 +133,12 @@ const save=()=>{try{localStorage.setItem('escadrille-progres',JSON.stringify(P))
 const open_=i=>vs||P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
 const can=k=>({ball:open_(0),pen:open_(1),ink:open_(2),tape:true})[k];
 function gain(n){
- if(vs)return hud(); // le duel à deux ne rapporte pas de points
+ if(vs)return hud(); // le duel contre un ami ne rapporte pas de points
  const was=LOCKS.map((_,i)=>open_(i));G.score+=n;P.total+=n;
  LOCKS.forEach((l,i)=>{if(!was[i]&&open_(i)){G.toast={txt:l.n+' : arme débloquée',t:3};snd(500,.5,'sine',.1,1500);save()}});
  hud();
 }
-const RES=40; // résistance de chaque joueur en duel à deux
+const RES=40; // résistance de chaque joueur en duel contre un ami
 const G={};
 function reset(d={}){
  Object.assign(G,{score:0,wave:1,hp:5,w:0,ammo:[Infinity,30,3],bombs:2,combo:0,comboT:0,kills:0},d);
@@ -505,14 +505,14 @@ function stepD(dt){
  const ok=o=>inA(o)&&!inObs(o);G.shots=G.shots.filter(ok);G.bul=G.bul.filter(ok);G.loot=G.loot.filter(l=>!l.dead);
  follow(p,e,dt);
 }
-// ---------- Duel à deux ----------
+// ---------- Duel contre un ami ----------
 // Chaque téléphone pilote son avion et décide des coups qu'il reçoit : ce que l'on esquive à l'écran est vraiment esquivé.
 const PEN={v:360,w:3.4,t:3},SITE='https://thomas75007.github.io/escadrille-de-papier/',PFX='escadrille-papier-v1-',ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const btn=(n,t,c='')=>`<button data-n="${n}" class="${c}">${t}</button>`,num=(v,a,b)=>Number.isFinite(v)?clamp(v,a,b):a;
 function screen(t,x,html){menu(t,x,'as');$('aces').hidden=$('home').hidden=$('prog').hidden=true;$('net').innerHTML=html;$('net').hidden=false}
 function resume(){$('menu').hidden=true}
 function lobby(code=''){
- leave();state='menu';screen('Duel à deux','Trois rounds, un point par avion abattu, et un round décisif en cas d\'égalité. Toutes les armes sont débloquées : 2 crayons et 1 bombe par round.',
+ leave();state='menu';screen('Duel contre un ami','Trois rounds, un point par avion abattu, et un round décisif en cas d\'égalité. Toutes les armes sont débloquées : 2 crayons et 1 bombe par round.',
   btn('host','Créer une partie','red')+'<input id="code" maxlength="5" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters" spellcheck="false">'+btn('join','Rejoindre')+btn('quit','Retour','link'));
  $('code').value=code;
 }
