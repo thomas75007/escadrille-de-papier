@@ -47,12 +47,9 @@ Dans le script de `index.html` :
 - `WEAPONS` : cadence et munitions maximales
 - `FOES` : ennemis et boss du mode Escadrilles (attaques des boss dans `act`, dessins dans `facets`)
 - `ACES` : adversaires du mode Duel contre un as
+- `GAP` : largeur de la brèche dans le souffle du Dragon
 - `MAPS` : obstacles de chaque arène
 - `RES` et `PEN` : résistance des joueurs et vol des crayons dans le duel contre un ami
-
-## Essai du Dragon
-
-Ajouter `?test=dragon` à l'adresse mène directement au dernier boss, sans effet sur la progression. `GAP` règle la largeur de la brèche dans son souffle.
 
 ## Sauvegarde
 
