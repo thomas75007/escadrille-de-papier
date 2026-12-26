@@ -87,7 +87,7 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0
   <p id="txt"></p>
   <div id="modes">
    <button data-m="waves"><b>Escadrilles</b>Des vagues d'avions et cinq boss. Glisse pour te déplacer.<small id="rw"></small></button>
-   <button data-m="duel"><b>Duel</b>Choisis ton adversaire parmi cinq as. Glisse pour donner le cap.<small id="rd"></small></button>
+   <button data-m="duel"><b>Duel contre un as</b>Choisis ton adversaire parmi cinq as. Glisse pour donner le cap.<small id="rd"></small></button>
    <button data-m="vs"><b>Duel contre un ami</b>Chacun sur son téléphone, avec un code.</button>
   </div>
   <button id="bossb"></button>
@@ -209,7 +209,7 @@ function menu(t,x,b){
  const i=LOCKS.findIndex((_,i)=>!open_(i)),from=i>0?LOCKS[i-1].at:0;$('prog').hidden=i<0;
  if(i>=0){$('ptxt').textContent='Prochaine arme : '+LOCKS[i].n+', encore '+(LOCKS[i].at-P.total)+' points';$('pbar').style.width=(P.total-from)/(LOCKS[i].at-from)*100+'%'}
  $('menu').hidden=false;$('menu').scrollTop=0}
-function home(){leave();state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique. Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.')}
+function home(){leave();state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique.'+(matchMedia('(pointer:coarse)').matches?'':' Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.'))}
 const SHAPE={dart:['0,-24 -19,17 -4,11','0,-24 19,17 4,11','0,-24 -4,11 0,19 4,11'],glider:['0,-16 -28,6 -24,14 0,8','0,-16 28,6 24,14 0,8','0,-20 -4,14 0,20 4,14'],kami:['0,-24 -13,17 -4,11','0,-24 13,17 4,11','0,-24 -4,11 0,19 4,11'],bomber:['0,-32 -12,-4 -40,14 -36,24 -8,20','0,-32 12,-4 40,14 36,24 8,20','0,-34 -7,22 0,32 7,22']};
 function picker(){
  state='menu';mode='duel';

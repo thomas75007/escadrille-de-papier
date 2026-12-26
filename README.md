@@ -11,7 +11,7 @@ Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. U
 ## Modes
 
 - **Escadrilles** : des vagues d'ennemis, avec un boss en origami toutes les cinq vagues : la Grue, la Grenouille, le Crabe, la Pieuvre et le Dragon. Après la vague 25, ils reviennent plus forts en mode sans fin. La liste des boss vaincus se consulte depuis l'accueil. On peut reprendre au début du dernier groupe de cinq vagues atteint (1, 6, 11, 16, 21…) ou recommencer à la première.
-- **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
+- **Duel contre un as** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
 - **Duel contre un ami** : un contre un entre deux téléphones, avec un pseudo et un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
 
 ## Commandes
@@ -46,7 +46,7 @@ Dans le script de `index.html` :
 - `LOCKS` : seuils de déblocage des armes
 - `WEAPONS` : cadence et munitions maximales
 - `FOES` : ennemis et boss du mode Escadrilles (attaques des boss dans `act`, dessins dans `facets`)
-- `ACES` : adversaires du mode Duel
+- `ACES` : adversaires du mode Duel contre un as
 - `MAPS` : obstacles de chaque arène
 - `RES` et `PEN` : résistance des joueurs et vol des crayons dans le duel contre un ami
 
