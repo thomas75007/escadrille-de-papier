@@ -50,6 +50,10 @@ Dans le script de `index.html` :
 - `MAPS` : obstacles de chaque arène
 - `RES` et `PEN` : résistance des joueurs et vol des crayons dans le duel contre un ami
 
+## Essai du Dragon
+
+Ajouter `?test=dragon` à l'adresse mène directement au dernier boss, sans effet sur la progression. `GAP` règle la largeur de la brèche dans son souffle.
+
 ## Sauvegarde
 
 La progression est enregistrée dans le navigateur (`localStorage`). Elle ne suit pas d'un appareil à l'autre.

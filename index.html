@@ -122,7 +122,7 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=Math.PI*
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let W=400,H=700,S=1,L=0,F=400; // taille logique, échelle, bord gauche et largeur de la zone de jeu
-let state='menu',mode='waves',best=0,foe=0,vs=false,net=null,sound=true,ac=null,scroll=0,time=0,shake=0;
+let state='menu',mode='waves',best=0,foe=0,trial=false,vs=false,net=null,sound=true,ac=null,scroll=0,time=0,shake=0;
 try{best=+localStorage.getItem('escadrille-best')||0}catch{}
 
 // Réglages des armes et des ennemis
@@ -140,6 +140,7 @@ const FOES={
  dragon:{boss:5,name:'Le Dragon',info:'Souffle qui balaie, crayons à mi-vie',hp:430,r:52,pts:3000,cols:['#ff7350','#cb321d','#741408']}
 };
 const BOSS=Object.keys(FOES).filter(k=>FOES[k].boss),PEN_HIT=55; // dégâts d'un crayon en mode Escadrilles
+const GAP=70; // demi-largeur de la brèche du souffle du Dragon
 const bossOf=n=>BOSS[(n/5-1)%BOSS.length],lapOf=n=>(n/5-1)/BOSS.length|0; // au-delà de la vague 25, on recommence un tour plus dur
 // Progression : points cumulés dans les deux modes, as battus, record par as
 const LOCKS=[{n:'Boulettes',at:1500},{n:'Crayons',at:4000},{n:'Bombe',at:8000}]; // seuils de déblocage, en points cumulés
@@ -148,9 +149,10 @@ function merge(d){if(!d)return;P.total=Math.max(P.total,+d.total||0);P.beaten=cl
  P.wave=Math.max(P.wave,Math.min(999,+d.wave|0),...P.boss.map((n,i)=>n?i*5+6:1))}
 try{merge(JSON.parse(localStorage.getItem('escadrille-progres')))}catch{}
 const save=()=>{try{localStorage.setItem('escadrille-progres',JSON.stringify(P))}catch{}};
-const open_=i=>vs||P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
+const open_=i=>vs||trial||P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
 const can=k=>({ball:open_(0),pen:open_(1),ink:open_(2),tape:true})[k];
 function gain(n){
+ if(trial){G.score+=n;return hud()} // l'essai du Dragon ne compte pour rien
  if(vs)return hud(); // le duel contre un ami ne rapporte pas de points
  const was=LOCKS.map((_,i)=>open_(i));G.score+=n;P.total+=n;
  LOCKS.forEach((l,i)=>{if(!was[i]&&open_(i)){G.toast={txt:l.n+' : arme débloquée',t:3};snd(500,.5,'sine',.1,1500);save()}});
@@ -210,7 +212,7 @@ function menu(t,x,b){
  const i=LOCKS.findIndex((_,i)=>!open_(i)),from=i>0?LOCKS[i-1].at:0;$('prog').hidden=i<0;
  if(i>=0){$('ptxt').textContent='Prochaine arme : '+LOCKS[i].n+', encore '+(LOCKS[i].at-P.total)+' points';$('pbar').style.width=(P.total-from)/(LOCKS[i].at-from)*100+'%'}
  $('menu').hidden=false;$('menu').scrollTop=0}
-function home(){leave();state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique.'+(matchMedia('(pointer:coarse)').matches?'':' Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.'))}
+function home(){leave();trial=false;state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique.'+(matchMedia('(pointer:coarse)').matches?'':' Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.'))}
 const SHAPE={dart:['0,-24 -19,17 -4,11','0,-24 19,17 4,11','0,-24 -4,11 0,19 4,11'],glider:['0,-16 -28,6 -24,14 0,8','0,-16 28,6 24,14 0,8','0,-20 -4,14 0,20 4,14'],kami:['0,-24 -13,17 -4,11','0,-24 13,17 4,11','0,-24 -4,11 0,19 4,11'],bomber:['0,-32 -12,-4 -40,14 -36,24 -8,20','0,-32 12,-4 40,14 36,24 8,20','0,-34 -7,22 0,32 7,22']};
 function picker(){
  state='menu';mode='duel';
@@ -232,11 +234,12 @@ function pause(){
 let from=1; // vague de départ choisie en mode Escadrilles
 const restart=()=>Math.floor((P.wave-1)/5)*5+1; // début du groupe de cinq vagues : jamais directement au boss
 function arcade(){
- mode='waves';state='menu';const n=restart();if(n<2){from=1;return go()}
+ mode='waves';state='menu';if(trial){from=25;return go()}
+ const n=restart();if(n<2){from=1;return go()}
  screen('Escadrilles',`Tu as atteint la vague ${P.wave}. La reprise se fait au début du groupe de cinq vagues, avant le boss. Dans les deux cas, tu repars avec 5 vies et un score à zéro.`,btn('far','Reprendre à la vague '+n,'red')+btn('one','Recommencer à la vague 1')+btn('quit','Retour','link'));
 }
 function go(){audio();if(state!=='pause')reset({wave:mode==='duel'?foe+1:from});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
-function record(){const rec=G.score>best;if(rec){best=G.score;try{localStorage.setItem('escadrille-best',best)}catch{}}return rec}
+function record(){if(trial)return false;const rec=G.score>best;if(rec){best=G.score;try{localStorage.setItem('escadrille-best',best)}catch{}}return rec}
 function over(win){
  state='over';win?snd(400,.8,'sine',.09,1200):snd(300,.9,'sawtooth',.06,40);
  if(mode==='duel'){
@@ -298,7 +301,7 @@ function hurt(f,d){
  const D=FOES[f.k];G.kills++;G.combo++;G.comboT=2.5;const mult=Math.min(5,1+(G.combo/5|0)),pts=D.pts*mult;gain(pts);
  G.fx.push({txt:'+'+pts,x:f.x,y:f.y,vx:0,vy:-40,t:.8});scraps(f.x,f.y,D.cols,D.boss?50:12);
  snd(D.boss?120:260,D.boss?.9:.18,'sawtooth',.05,40);
- if(D.boss){shake=.7;G.queue=[];G.bul=[];G.pens=[];G.clouds=[];P.boss[D.boss-1]++;save()}
+ if(D.boss){shake=.7;G.queue=[];G.bul=[];G.pens=[];G.clouds=[];if(!trial){P.boss[D.boss-1]++;save()}}
  const drop=k=>can(k)&&G.loot.push({k,x:clamp(f.x+(R()-.5)*50,L+20,L+F-20),y:f.y,t:0});
  if(D.boss){['tape','ink','ball','pen'].forEach(drop)}
  else if(R()<(f.k==='bomber'?.7:.13)){const r=R();drop(r<.38?'ball':r<.72?'pen':r<.9?'tape':'ink')}
@@ -364,7 +367,10 @@ function act(f,dt,p,aim){
  if(f.k==='dragon'){
   if(!enter(125))return;f.x=mid+Math.sin(f.t*.6)*(F/2-100);f.y=125+Math.sin(f.t*1.3)*18;
   f.ph=(f.ph??0)+dt*v;const cyc=5.4,q=f.ph%cyc,n=f.ph/cyc|0;f.breath=q>.6&&q<2.6;
-  if(f.breath){if(f.cd<0){f.cd=.075/v;const u=(q-.6)/2,m=n%2?-1:1;fire(f.x,f.y+66,Math.PI/2+m*(1.05-2.1*u),255)}}
+  // brèche : une zone sans tirs, large d'environ trois avions en bas de l'écran, déplacée à chaque souffle
+  if(f.breath&&f.gn!==n){f.gn=n;const old=f.gx??p.x;do f.gx=L+75+R()*(F-150);while(Math.abs(f.gx-old)<80||Math.abs(f.gx-p.x)>300)}
+  if(f.breath){if(f.cd<0){f.cd=.075/v;const u=(q-.6)/2,m=n%2?-1:1,a=Math.PI/2+m*(1.05-2.1*u),x=f.x+Math.cos(a)/Math.sin(a)*(H-90-f.y-66);
+   if(Math.abs(x-f.gx)>GAP)fire(f.x,f.y+66,a,255)}}
   else if(q>3&&f.done!==n){f.done=n;ring(rage?18:14,R(),165);
    if(rage){for(const m of[-1,1])if(G.pens.length<2)G.pens.push({k:2,foe:1,x:f.x+m*60,y:f.y+20,vx:m*.6,vy:1,t:4.5,trail:[]});snd(500,.5,'sawtooth',.06,1300)}}
   else if(q>4.1&&f.fan!==n){f.fan=n;for(let i=-3;i<4;i++)fire(f.x,f.y+40,aim+i*.17,235)}
@@ -427,7 +433,9 @@ function step(dt){
  G.shots=G.shots.filter(s=>inb(s)&&s.y>-30);G.bul=G.bul.filter(inb);G.loot=G.loot.filter(inb);
  G.foes=G.foes.filter(f=>f.hp>0&&f.y<H+50&&f.x>-120&&f.x<W+120);
  if(state==='play'&&!G.queue.length&&!G.foes.length){
-  const won=G.wave===BOSS.length*5;G.wave++;P.wave=Math.max(P.wave,G.wave);gain(50);save();startWave();hud();snd(400,.3,'sine',.07,900);
+  const won=G.wave===BOSS.length*5;
+  if(trial){state='over';return menu('Dragon vaincu','Il te restait '+G.hp+' vies sur 5.','Rejouer')}
+  G.wave++;P.wave=Math.max(P.wave,G.wave);gain(50);save();startWave();hud();snd(400,.3,'sine',.07,900);
   if(won){record();state='pause';menu('Les cinq boss sont vaincus',G.score+' points. Tu peux continuer en mode sans fin : les boss reviennent, plus résistants et plus rapides.','Continuer')}
  }
 }
@@ -687,6 +695,7 @@ $('net').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)retur
  if(n==='host')connect(true,newCode());
  if(n==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5)connect(false,c);else{$('txt').textContent='Le code comporte 5 caractères.';$('code').focus()}}
  if(n==='far'||n==='one'){from=n==='far'?restart():1;state='menu';go()}
+ if(n==='trial'){trial=true;arcade()}
  if(n==='lobby')lobby();if(n==='quit')home();if(n==='back')resume();
  if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de '+rival()+'.',btn('quit','Quitter','link'))}
  if(n==='share'&&net){const url=location.href.split('#')[0]+'#'+net.code,b=e.target;
@@ -924,10 +933,12 @@ function boot(d){
  merge(d?.P);size();ro.observe(cv);home();
  if(d?.g){const{mode:m,...q}=d.g;mode=m||'waves';foe=mode==='duel'?q.wave-1:0;reset(q);state='pause';menu('Pause','Partie retrouvée : '+$('lab').textContent.toLowerCase()+' '+G.wave+', '+G.score+' points.','Reprendre')}
  const c=/^#([A-Z0-9]{5})$/.exec(location.hash);if(c){try{history.replaceState(null,'',location.pathname)}catch{}lobby(c[1]);$('txt').textContent='Indique ton pseudo, puis touche Rejoindre pour entrer dans la partie de ton ami.'}
+ // lien d'essai : ?test=dragon
+ if(new URLSearchParams(location.search).get('test')==='dragon')screen('Essai du Dragon','Tu affrontes directement le Dragon, avec toutes les armes et 5 vies. Rien ne compte pour ta progression.',btn('trial','Affronter le Dragon','red')+btn('quit','Accueil du jeu','link'));
  requestAnimationFrame(loop);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>!vs&&(state==='play'||state==='pause')?{P,g:{mode,score:G.score,wave:G.wave,hp:G.hp,w:G.w,ammo:[0,G.ammo[1],G.ammo[2]],bombs:G.bombs,kills:G.kills}}:{P});
+hot?.snapshot?.(()=>!vs&&!trial&&(state==='play'||state==='pause')?{P,g:{mode,score:G.score,wave:G.wave,hp:G.hp,w:G.w,ammo:[0,G.ammo[1],G.ammo[2]],bombs:G.bombs,kills:G.kills}}:{P});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
 }
 </script></body></html>
