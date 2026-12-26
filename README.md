@@ -10,7 +10,7 @@ Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. U
 
 ## Modes
 
-- **Escadrilles** : des vagues d'ennemis, avec une grue en origami comme boss toutes les cinq vagues.
+- **Escadrilles** : des vagues d'ennemis, avec un boss en origami toutes les cinq vagues : la Grue, la Grenouille, le Crabe, la Pieuvre et le Dragon. Après la vague 25, ils reviennent plus forts en mode sans fin. La liste des boss vaincus se consulte depuis l'accueil.
 - **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
 - **Duel contre un ami** : un contre un entre deux téléphones, avec un pseudo et un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
 
@@ -34,10 +34,10 @@ Les points se cumulent dans les deux modes et débloquent les armes.
 |---|---|---|
 | Trombones | Dès le début | Tir rapide, munitions illimitées |
 | Boulettes | 1 500 points | Tir en éventail |
-| Crayons | 4 000 points | Tête chercheuse, 3 au départ, 6 au maximum ; enlève 55 % de la résistance d'un as en duel |
+| Crayons | 4 000 points | Tête chercheuse, 3 au départ, 6 au maximum ; enlève 55 % de la résistance d'un as en duel et 55 points en mode Escadrilles |
 | Bombe à encre | 8 000 points | Efface les tirs ennemis, aveugle l'as en duel |
 
-Un tir ennemi suffit à détruire un crayon en vol. En duel, les obstacles l'arrêtent aussi. Carreau peut lancer un crayon par duel, Le Major deux.
+Un tir ennemi suffit à détruire un crayon en vol, sauf les tirs de boss, qu'il traverse. En duel, les obstacles l'arrêtent aussi. Carreau peut lancer un crayon par duel, Le Major deux.
 
 ## Modifier les réglages
 
@@ -45,7 +45,7 @@ Dans le script de `index.html` :
 
 - `LOCKS` : seuils de déblocage des armes
 - `WEAPONS` : cadence et munitions maximales
-- `FOES` : ennemis du mode Escadrilles
+- `FOES` : ennemis et boss du mode Escadrilles (attaques des boss dans `act`, dessins dans `facets`)
 - `ACES` : adversaires du mode Duel
 - `MAPS` : obstacles de chaque arène
 - `RES` et `PEN` : résistance des joueurs et vol des crayons dans le duel contre un ami
