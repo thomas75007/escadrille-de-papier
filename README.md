@@ -10,7 +10,7 @@ Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. U
 
 ## Modes
 
-- **Escadrilles** : des vagues d'ennemis, avec un boss en origami toutes les cinq vagues : la Grue, la Grenouille, le Crabe, la Pieuvre et le Dragon. Après la vague 25, ils reviennent plus forts en mode sans fin. La liste des boss vaincus se consulte depuis l'accueil.
+- **Escadrilles** : des vagues d'ennemis, avec un boss en origami toutes les cinq vagues : la Grue, la Grenouille, le Crabe, la Pieuvre et le Dragon. Après la vague 25, ils reviennent plus forts en mode sans fin. La liste des boss vaincus se consulte depuis l'accueil. On peut reprendre à la vague la plus lointaine atteinte ou recommencer à la première.
 - **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
 - **Duel contre un ami** : un contre un entre deux téléphones, avec un pseudo et un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
 

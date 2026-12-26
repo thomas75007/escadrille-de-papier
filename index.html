@@ -142,8 +142,9 @@ const BOSS=Object.keys(FOES).filter(k=>FOES[k].boss),PEN_HIT=55; // dégâts d'u
 const bossOf=n=>BOSS[(n/5-1)%BOSS.length],lapOf=n=>(n/5-1)/BOSS.length|0; // au-delà de la vague 25, on recommence un tour plus dur
 // Progression : points cumulés dans les deux modes, as battus, record par as
 const LOCKS=[{n:'Boulettes',at:1500},{n:'Crayons',at:4000},{n:'Bombe',at:8000}]; // seuils de déblocage, en points cumulés
-const P={total:0,beaten:0,aces:[0,0,0,0,0],boss:[0,0,0,0,0]};
-function merge(d){if(!d)return;P.total=Math.max(P.total,+d.total||0);P.beaten=clamp(Math.max(P.beaten,+d.beaten||0),0,5);P.aces=P.aces.map((v,i)=>Math.max(v,+d.aces?.[i]||0));P.boss=P.boss.map((v,i)=>Math.max(v,+d.boss?.[i]||0))}
+const P={total:0,beaten:0,aces:[0,0,0,0,0],boss:[0,0,0,0,0],wave:1}; // wave : vague la plus lointaine atteinte
+function merge(d){if(!d)return;P.total=Math.max(P.total,+d.total||0);P.beaten=clamp(Math.max(P.beaten,+d.beaten||0),0,5);P.aces=P.aces.map((v,i)=>Math.max(v,+d.aces?.[i]||0));P.boss=P.boss.map((v,i)=>Math.max(v,+d.boss?.[i]||0));
+ P.wave=Math.max(P.wave,Math.min(999,+d.wave|0),...P.boss.map((n,i)=>n?i*5+6:1))}
 try{merge(JSON.parse(localStorage.getItem('escadrille-progres')))}catch{}
 const save=()=>{try{localStorage.setItem('escadrille-progres',JSON.stringify(P))}catch{}};
 const open_=i=>vs||P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
@@ -227,7 +228,13 @@ function pick(i){if(G.ammo[i]>0&&state==='play'&&(!i||open_(i-1))){G.w=i;snd(500
 function pause(){
  if(vs){if(state==='play'){if($('menu').hidden)screen('Quitter le duel ?','La partie continue pendant que ce menu est ouvert.',btn('quit','Quitter le duel','red')+btn('back','Revenir au jeu'));else resume()}return}
  if(state==='play'){state='pause';menu('Pause',$('lab').textContent+' '+G.wave+', '+G.score+' points.','Reprendre')}else if(state==='pause')go()}
-function go(){audio();if(state!=='pause')reset(mode==='duel'?{wave:foe+1}:{});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
+let from=1; // vague de départ choisie en mode Escadrilles
+function arcade(){
+ mode='waves';state='menu';if(P.wave<2){from=1;return go()}
+ const n=P.wave,b=n%5?'':` Tu y affrontes ${FOES[bossOf(n)].name.replace(/^L/,'l')}.`;
+ screen('Escadrilles',`Ta vague la plus lointaine est la ${n}.${b} Dans les deux cas, tu repars avec 5 vies et un score à zéro.`,btn('far','Reprendre à la vague '+n,'red')+btn('one','Recommencer à la vague 1')+btn('quit','Retour','link'));
+}
+function go(){audio();if(state!=='pause')reset({wave:mode==='duel'?foe+1:from});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
 function record(){const rec=G.score>best;if(rec){best=G.score;try{localStorage.setItem('escadrille-best',best)}catch{}}return rec}
 function over(win){
  state='over';win?snd(400,.8,'sine',.09,1200):snd(300,.9,'sawtooth',.06,40);
@@ -276,8 +283,8 @@ cv.addEventListener('pointermove',e=>{
   drag.x=e.clientX;drag.y=e.clientY}
 });
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null});
-$('go').onclick=go;$('home').onclick=()=>mode==='duel'&&$('aces').hidden?picker():home();
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='duel')return picker();if(b.dataset.m==='vs')return lobby();mode='waves';state='menu';go();b.blur()});
+$('go').onclick=()=>state==='over'&&mode==='waves'?arcade():go();$('home').onclick=()=>mode==='duel'&&$('aces').hidden?picker():home();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='duel')return picker();if(b.dataset.m==='vs')return lobby();arcade();b.blur()});
 $('pause').onclick=e=>{pause();e.currentTarget.blur()};
 $('snd').onclick=e=>{sound=!sound;audio();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()};
 $('bomb').onclick=e=>{bomb();e.currentTarget.blur()};
@@ -419,7 +426,7 @@ function step(dt){
  G.shots=G.shots.filter(s=>inb(s)&&s.y>-30);G.bul=G.bul.filter(inb);G.loot=G.loot.filter(inb);
  G.foes=G.foes.filter(f=>f.hp>0&&f.y<H+50&&f.x>-120&&f.x<W+120);
  if(state==='play'&&!G.queue.length&&!G.foes.length){
-  const won=G.wave===BOSS.length*5;G.wave++;gain(50);save();startWave();hud();snd(400,.3,'sine',.07,900);
+  const won=G.wave===BOSS.length*5;G.wave++;P.wave=Math.max(P.wave,G.wave);gain(50);save();startWave();hud();snd(400,.3,'sine',.07,900);
   if(won){record();state='pause';menu('Les cinq boss sont vaincus',G.score+' points. Tu peux continuer en mode sans fin : les boss reviennent, plus résistants et plus rapides.','Continuer')}
  }
 }
@@ -678,6 +685,7 @@ $('net').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)retur
  if((n==='host'||n==='join')&&!named())return;
  if(n==='host')connect(true,newCode());
  if(n==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5)connect(false,c);else{$('txt').textContent='Le code comporte 5 caractères.';$('code').focus()}}
+ if(n==='far'||n==='one'){from=n==='far'?P.wave:1;state='menu';go()}
  if(n==='lobby')lobby();if(n==='quit')home();if(n==='back')resume();
  if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de '+rival()+'.',btn('quit','Quitter','link'))}
  if(n==='share'&&net){const url=location.href.split('#')[0]+'#'+net.code,b=e.target;
