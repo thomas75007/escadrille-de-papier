@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escadrille de papier</title>
-<meta name="claude:search" content="Mini-jeu de tir en français : on pilote un avion en papier au-dessus d'une salle de classe et on abat des escadrilles d'avions en papier. Deux modes au choix : des vagues d'ennemis avec une grue en origami comme boss, ou un duel aérien en vol libre contre cinq as, entre globes, piles de livres et ventilateurs. On choisit son as, chaque victoire débloque le suivant, et les points cumulés débloquent les armes. Vue de dessus, au doigt, à la souris ou au clavier. Shoot 'em up, shmup, paper plane battle.">
+<meta name="claude:search" content="Mini-jeu de tir en français : on pilote un avion en papier au-dessus d'une salle de classe et on abat des escadrilles d'avions en papier. Deux modes au choix : des vagues d'ennemis avec une grue en origami comme boss, ou un duel aérien en vol libre contre cinq as ou contre un ami sur un autre téléphone, entre globes, piles de livres et ventilateurs. On choisit son as, chaque victoire débloque le suivant, et les points cumulés débloquent les armes. Vue de dessus, au doigt, à la souris ou au clavier. Shoot 'em up, shmup, paper plane battle.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
 <style>
 :root{color-scheme:light;--deep:#0b3947;--floor:#17627a;--paper:#fbfaf4;--ink:#17305c;--red:#e03a24;--big:"Londrina Solid",Impact,sans-serif}
@@ -16,6 +16,8 @@ button:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
 <style>
 header{display:flex;align-items:center;gap:14px;padding:6px 16px;font:400 24px/1 var(--big)}
 header div{display:flex;flex-direction:column}
+header span,header small{white-space:nowrap}
+#life[hidden]{display:none}#life[hidden]+button{margin-left:auto}
 header small{font:13px/1.2 Andika,sans-serif;color:#b5d6de}
 #life{flex-direction:row;gap:2px;margin-left:auto}
 #life svg{width:18px;height:22px;fill:var(--paper)}#life .off{fill:#28596a}
@@ -24,7 +26,7 @@ header button svg{width:22px;height:22px;fill:currentColor}
 #snd[aria-pressed=false]{color:#6fa0ae}
 </style>
 <header>
- <div><small>Score</small><span id="score">0</span></div>
+ <div><small id="sl">Score</small><span id="score">0</span></div>
  <div><small id="lab">Vague</small><span id="wave">1</span></div>
  <div id="life" role="img" aria-label="Vies"></div>
  <button id="snd" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.500 5a9 9 0 010 14" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -33,9 +35,9 @@ header button svg{width:22px;height:22px;fill:currentColor}
 <style>
 main{flex:1;position:relative;min-height:0;background:var(--floor)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:16px 16px 5%;text-align:center;overflow:auto;background:linear-gradient(#0b394700 25%,#0b3947ee 62%)}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:16px 16px 5%;text-align:center;overflow:auto;background:linear-gradient(#0b394700 18%,#0b3947ee 46%)}
 #menu[hidden]{display:none}
-h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-wrap:balance}
+h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0 2px 12px #0b3947;text-wrap:balance}
 #menu p{margin:0 0 14px;max-width:34em}
 #go{background:var(--red);color:#fff;font:400 28px/1 var(--big);padding:15px 38px;border-radius:8px;box-shadow:0 5px 0 #8f1d10}
 #modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
@@ -52,6 +54,15 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-wrap:bal
 #aces em{font-style:normal;text-align:right;color:#247a48;font-weight:700}
 #aces button:disabled{background:#164f60;color:#b5d6de;cursor:default}
 #aces button:disabled em{color:inherit}#aces button:disabled svg{opacity:.45}
+#modes [data-m=vs]{grid-column:1/-1}
+#net{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px}
+#net[hidden]{display:none}
+#net button,#net input{width:100%;min-height:52px;border-radius:8px;font:400 23px/1 var(--big);text-align:center}
+#net button{background:var(--paper);color:var(--ink)}
+#net button.red{background:var(--red);color:#fff}
+#net button.link{background:none;color:var(--paper);font:16px Andika,sans-serif;text-decoration:underline;min-height:44px}
+#net input{border:0;background:#fff;color:var(--ink);letter-spacing:.2em;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#net strong{font:900 60px/1 var(--big);letter-spacing:.12em;color:#ffd23c;user-select:text;-webkit-user-select:text}
 #prog{width:100%;max-width:340px;margin-top:16px;font-size:14px}
 #prog i{display:block;height:8px;border-radius:4px;background:#164f60;margin-top:6px;overflow:hidden}
 #prog u{display:block;height:100%;background:#ffd23c}
@@ -69,8 +80,10 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-wrap:bal
   <div id="modes">
    <button data-m="waves"><b>Escadrilles</b>Des vagues d'avions et un boss. Glisse pour te déplacer.<small id="rw"></small></button>
    <button data-m="duel"><b>Duel</b>Choisis ton adversaire parmi cinq as. Glisse pour donner le cap.<small id="rd"></small></button>
+   <button data-m="vs"><b>Duel à deux</b>Affronte un ami, chacun sur son téléphone, avec un code.</button>
   </div>
   <div id="aces" hidden></div>
+  <div id="net" hidden></div>
   <button id="go" hidden>Reprendre</button>
   <button id="home" hidden>Changer de mode</button>
   <p id="best"></p>
@@ -99,7 +112,7 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=Math.PI*
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let W=400,H=700,S=1,L=0,F=400; // taille logique, échelle, bord gauche et largeur de la zone de jeu
-let state='menu',mode='waves',best=0,foe=0,sound=true,ac=null,scroll=0,time=0,shake=0;
+let state='menu',mode='waves',best=0,foe=0,vs=false,net=null,sound=true,ac=null,scroll=0,time=0,shake=0;
 try{best=+localStorage.getItem('escadrille-best')||0}catch{}
 
 // Réglages des armes et des ennemis
@@ -117,18 +130,20 @@ const P={total:0,beaten:0,aces:[0,0,0,0,0]};
 function merge(d){if(!d)return;P.total=Math.max(P.total,+d.total||0);P.beaten=clamp(Math.max(P.beaten,+d.beaten||0),0,5);P.aces=P.aces.map((v,i)=>Math.max(v,+d.aces?.[i]||0))}
 try{merge(JSON.parse(localStorage.getItem('escadrille-progres')))}catch{}
 const save=()=>{try{localStorage.setItem('escadrille-progres',JSON.stringify(P))}catch{}};
-const open_=i=>P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
+const open_=i=>vs||P.total>=LOCKS[i].at; // 0 boulettes, 1 crayons, 2 bombe
 const can=k=>({ball:open_(0),pen:open_(1),ink:open_(2),tape:true})[k];
 function gain(n){
+ if(vs)return hud(); // le duel à deux ne rapporte pas de points
  const was=LOCKS.map((_,i)=>open_(i));G.score+=n;P.total+=n;
  LOCKS.forEach((l,i)=>{if(!was[i]&&open_(i)){G.toast={txt:l.n+' : arme débloquée',t:3};snd(500,.5,'sine',.1,1500);save()}});
  hud();
 }
+const RES=40; // résistance de chaque joueur en duel à deux
 const G={};
 function reset(d={}){
  Object.assign(G,{score:0,wave:1,hp:5,w:0,ammo:[Infinity,30,3],bombs:2,combo:0,comboT:0,kills:0},d);
  G.ammo[0]=Infinity;G.ammo[2]=Math.min(WEAPONS[2].max,G.ammo[2]);
- Object.assign(G,{p:{x:W/2,y:H-90,bank:0,cd:0,inv:1.5,tx:null,ty:null},toast:null,cut:0,pens:[],foes:[],shots:[],bul:[],loot:[],fx:[],ink:[],queue:[],banner:0,clock:0});
+ Object.assign(G,{p:{x:W/2,y:H-90,bank:0,cd:0,inv:1.5,tx:null,ty:null},toast:null,cut:0,pens:[],rs:[],res:RES,blind:0,foes:[],shots:[],bul:[],loot:[],fx:[],ink:[],queue:[],banner:0,clock:0});
  mode==='duel'?startDuel():startWave();hud();
 }
 function startWave(){
@@ -156,7 +171,7 @@ function audio(){try{ac??=new AudioContext();ac.resume()}catch{}}
 $('life').innerHTML='<svg viewBox="0 0 18 22"><path d="M9 0l9 21-9-5-9 5z"/></svg>'.repeat(5);
 const wb=[...document.querySelectorAll('[data-w]')];
 function hud(){
- $('score').textContent=G.score;$('wave').textContent=G.wave+(mode==='duel'?'/5':'');$('lab').textContent=mode==='duel'?'As':'Vague';
+ $('life').hidden=vs;$('sl').textContent=vs?'Vie':'Score';$('score').textContent=vs?Math.ceil(Math.max(0,G.res)/RES*100)+' %':G.score;$('wave').textContent=vs?net.win+'-'+net.lose:G.wave+(mode==='duel'?'/5':'');$('lab').textContent=vs?(net.k>3?'Décisif':'Round '+net.k+'/3'):mode==='duel'?'As':'Vague';
  [...$('life').children].forEach((e,i)=>e.classList.toggle('off',i>=G.hp));$('life').setAttribute('aria-label',G.hp+' vies sur 5');
  wb.forEach((b,i)=>{b.setAttribute('aria-pressed',G.w===i);if(i)slot(b,i-1,G.ammo[i])});slot($('bomb'),2,G.bombs);
 }
@@ -166,7 +181,7 @@ function slot(b,i,n){
  if(b.classList.contains('locked')===o||b.dataset.o===undefined){b.dataset.o=1;b.classList.toggle('locked',!o);b.firstChild.innerHTML=o?icons.get(b):LOCK}
 }
 function menu(t,x,b){
- const list=b==='as',duel=mode==='duel';save();
+ const list=b==='as',duel=mode==='duel';save();$('net').hidden=true;
  $('ttl').textContent=t;$('txt').textContent=x;$('go').textContent=b||'';
  $('go').hidden=!b||list;$('home').hidden=!b;$('home').textContent=list?'Retour':duel?'Choisir un adversaire':'Changer de mode';
  $('modes').hidden=!!b;$('aces').hidden=!list;$('menu').classList.toggle('solid',list);
@@ -175,7 +190,7 @@ function menu(t,x,b){
  const i=LOCKS.findIndex((_,i)=>!open_(i)),from=i>0?LOCKS[i-1].at:0;$('prog').hidden=i<0;
  if(i>=0){$('ptxt').textContent='Prochaine arme : '+LOCKS[i].n+', encore '+(LOCKS[i].at-P.total)+' points';$('pbar').style.width=(P.total-from)/(LOCKS[i].at-from)*100+'%'}
  $('menu').hidden=false;$('menu').scrollTop=0}
-function home(){state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique. Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.')}
+function home(){leave();state='menu';mode='waves';reset();menu('Escadrille de papier','Choisis ton mode : le tir est automatique. Au clavier : flèches ou ZQSD, 1 à 3 pour l\'arme, Espace pour la bombe.')}
 const SHAPE={dart:['0,-24 -19,17 -4,11','0,-24 19,17 4,11','0,-24 -4,11 0,19 4,11'],glider:['0,-16 -28,6 -24,14 0,8','0,-16 28,6 24,14 0,8','0,-20 -4,14 0,20 4,14'],kami:['0,-24 -13,17 -4,11','0,-24 13,17 4,11','0,-24 -4,11 0,19 4,11'],bomber:['0,-32 -12,-4 -40,14 -36,24 -8,20','0,-32 12,-4 40,14 36,24 8,20','0,-34 -7,22 0,32 7,22']};
 function picker(){
  state='menu';mode='duel';
@@ -185,7 +200,9 @@ function picker(){
 }
 $('aces').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){foe=+b.dataset.a;state='menu';go()}};
 function pick(i){if(G.ammo[i]>0&&state==='play'&&(!i||open_(i-1))){G.w=i;snd(500,.06,'sine',.05,700);hud()}}
-function pause(){if(state==='play'){state='pause';menu('Pause',$('lab').textContent+' '+G.wave+', '+G.score+' points.','Reprendre')}else if(state==='pause')go()}
+function pause(){
+ if(vs){if(state==='play'){if($('net').hidden)screen('Duel en cours','La partie continue pendant que ce menu est ouvert.',btn('back','Revenir au jeu','red')+btn('quit','Quitter le duel','link'));else resume()}return}
+ if(state==='play'){state='pause';menu('Pause',$('lab').textContent+' '+G.wave+', '+G.score+' points.','Reprendre')}else if(state==='pause')go()}
 function go(){audio();if(state!=='pause')reset(mode==='duel'?{wave:foe+1}:{});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
 function over(win){
  state='over';win?snd(400,.8,'sine',.09,1200):snd(300,.9,'sawtooth',.06,40);
@@ -201,7 +218,7 @@ function over(win){
  menu(rec?'Nouveau record !':'Avion froissé',G.score+' points, '+G.kills+' avions abattus, arrivé vague '+G.wave+'.','Rejouer');
 }
 function bomb(){
- if(state!=='play'||!G.bombs||!open_(2))return;if(mode==='duel')return bombD();G.bombs--;shake=.5;snd(160,.7,'sawtooth',.09,30);
+ if(state!=='play'||!G.bombs||!open_(2))return;if(vs)return bombV();if(mode==='duel')return bombD();G.bombs--;shake=.5;snd(160,.7,'sawtooth',.09,30);
  G.bul=[];for(let i=0;i<9;i++)G.ink.push({x:L+R()*F,y:R()*H*.85,r:40+R()*70,t:1.6,a:R()*T});
  for(const f of[...G.foes])if(f.y>-20)hurt(f,14);hud();
 }
@@ -209,6 +226,7 @@ function bomb(){
 // Commandes
 const keys=new Set();
 addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'){if(e.code==='Enter')$('net').querySelector('[data-n=join]')?.click();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyP'||e.code==='Escape')return pause();
  if(e.code==='KeyM')return $('snd').click();
@@ -221,8 +239,8 @@ addEventListener('keydown',e=>{
  keys.add(e.code);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>{keys.clear();if(state==='play')pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+addEventListener('blur',()=>{keys.clear();if(state==='play'&&!vs)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!vs)pause();if(!document.hidden)wake()});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&drag===null){drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY};cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',e=>{
@@ -234,7 +252,7 @@ cv.addEventListener('pointermove',e=>{
 });
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null});
 $('go').onclick=go;$('home').onclick=()=>mode==='duel'&&$('aces').hidden?picker():home();
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='duel')return picker();mode='waves';state='menu';go();b.blur()});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='duel')return picker();if(b.dataset.m==='vs')return lobby();mode='waves';state='menu';go();b.blur()});
 $('pause').onclick=e=>{pause();e.currentTarget.blur()};
 $('snd').onclick=e=>{sound=!sound;audio();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()};
 $('bomb').onclick=e=>{bomb();e.currentTarget.blur()};
@@ -336,7 +354,7 @@ const ACES=[
  {name:'Citron',info:'Lent, tire droit devant',k:'dart',cols:FOES.dart.cols,hp:28,v:165,turn:1.6,rate:1.5,burst:1,fan:1,lead:0},
  {name:'Flamant',info:'Tire en éventail',k:'glider',cols:FOES.glider.cols,hp:36,v:180,turn:1.9,rate:1.8,burst:1,fan:3,lead:.3},
  {name:'Piment',info:'Très rapide, tire en rafale',k:'kami',cols:FOES.kami.cols,hp:32,v:235,turn:2.1,rate:1.7,burst:3,fan:1,lead:.6},
- {name:'Carreau',info:'Sème des mines, lance un crayon',pens:1,k:'bomber',cols:FOES.bomber.cols,hp:34,v:165,turn:1.4,rate:2.3,burst:1,fan:3,lead:.3,mines:3.6},
+ {name:'Carreau',info:'Sème des mines, même contre tes crayons',pens:1,k:'bomber',cols:FOES.bomber.cols,hp:34,v:165,turn:1.4,rate:2.3,burst:1,fan:3,lead:.3,mines:1.7,mlife:9,guard:3},
  {name:'Le Major',info:'Anticipe ta trajectoire, lance deux crayons',pens:2,k:'dart',cols:['#4a68b8','#2b4488','#16265a'],hp:52,v:215,turn:2.1,rate:1.9,burst:2,fan:2,lead:.8,mines:4}
 ];
 // Obstacles : [type, x, y], une disposition par as. Le ventilateur souffle, les autres bloquent avions et tirs
@@ -364,10 +382,11 @@ const clear=(a,b)=>!solid().some(o=>{const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((o.x-a
 const inObs=o=>solid().some(b=>Math.hypot(o.x-b.x,o.y-b.y)<b.r);
 function startDuel(){
  G.obs=MAPS[G.wave-1];
+ if(vs)return setupV();
  const A=ACES[G.wave-1],p=G.p;
  if(p.a===undefined)Object.assign(p,{x:AW/2,y:AH-300,a:-Math.PI/2,v:200,tn:0,want:null,thr:.5,ctl:'',trail:[]});
  const x=p.x<AW/2?AW-260:260,y=p.y<AH/2?AH-260:260;p.inv=Math.max(p.inv,2);
- G.ace={...A,top:A.hp,x,y,a:Math.atan2(p.y-y,p.x-x),t:0,cd:1.6,mine:3,left:0,evade:0,side:1,blind:0,pcd:2+R()*6,hit:0,bank:0,trail:[]};
+ G.ace={...A,top:A.hp,x,y,a:Math.atan2(p.y-y,p.x-x),t:0,cd:1.6,mine:A.mlife?1:3,left:0,evade:0,side:1,blind:0,pcd:2+R()*6,hit:0,bank:0,trail:[]};
  G.bul=[];G.pens=[];G.next=0;G.lootT=3;G.banner=2.4;G.msg=A.name;cam.x=p.x;cam.y=p.y;
 }
 function steer(e,p){
@@ -393,10 +412,26 @@ function fly(o,turn,rate,dt){
  o.x=clamp(o.x+Math.cos(o.a)*o.v*dt,24,AW-24);o.y=clamp(o.y+Math.sin(o.a)*o.v*dt,24,AH-24);
  o.tr=(o.tr||0)-dt;if(o.tr<0){o.tr=.05;o.trail.push([o.x,o.y]);if(o.trail.length>20)o.trail.shift()}
 }
-function stepD(dt){
- const p=G.p,e=G.ace,has=(...c)=>c.some(x=>keys.has(x))?1:0;
- G.banner-=dt;p.inv-=dt;p.cd-=dt;
- // pilotage : freinage automatique dans les virages serrés, puis relance
+// Tir d'une arme en duel : liste des projectiles créés
+function volley(w,x,y,a,side,id){
+ const sv=[760,560,450][w],one=(b,k,d,r,o=0)=>({k,id,x:x+Math.cos(a)*20-Math.sin(a)*o,y:y+Math.sin(a)*20+Math.cos(a)*o,vx:Math.cos(b)*sv,vy:Math.sin(b)*sv,d,r,t:w===2?(vs?PEN.t:1.8):500/sv,trail:[]});
+ return w===0?[one(a,0,1,5,side*7)]:w===1?[-2,-1,0,1,2].map(i=>one(a+i*.13,1,1.2,7)):[one(a,2,6,8)];
+}
+function autofire(p,e){
+  const w=G.w,sv=[760,560,450][w],lead=(o,vx,vy)=>{const t=Math.hypot(o.x-p.x,o.y-p.y)/sv;return norm(Math.atan2(o.y-p.y+vy*t,o.x-p.x+vx*t)-p.a)};
+  // un crayon ennemi dans l'axe est prioritaire (sauf avec ses propres crayons, trop précieux)
+  const q=w!==2&&G.pens.find(s=>Math.hypot(s.x-p.x,s.y-p.y)<240&&Math.abs(lead(s,s.vx,s.vy))<.25&&clear(p,s)),off=q?lead(q,q.vx,q.vy):lead(e,Math.cos(e.a)*e.v,Math.sin(e.a)*e.v);
+  const dist=Math.hypot(e.x-p.x,e.y-p.y),seen=clear(p,e);if(p.cd<=0&&(q||dist<470&&seen&&Math.abs(off)<[.3,.4,1][w])){
+   p.cd=WEAPONS[w].rate;const a=p.a+clamp(off,-.12,.12);
+   if(w===0)p.side=-(p.side||1);
+   const id=G.sid=(G.sid||0)+1;G.shots.push(...volley(w,p.x,p.y,a,p.side,id));
+   if(vs)tell({t:'f',w,x:p.x,y:p.y,a,s:p.side,id});
+   [()=>snd(900,.04,'square',.012,500),()=>snd(320,.08,'triangle',.06,120),()=>snd(1200,.14,'sawtooth',.025,200)][w]();
+   if(w){G.ammo[w]--;if(!G.ammo[w])G.w=0;hud()}
+  }
+}
+function pilot(p,dt){
+ const has=(...c)=>c.some(x=>keys.has(x))?1:0;
  let turn=0,thr=.45;
  if(p.ctl==='keys'){const k=has('ArrowRight','KeyD')-has('ArrowLeft','KeyA');p.tn=k?clamp((p.tn*k>0?p.tn:0)+k*dt*7,-1,1):0;turn=p.tn;thr=has('ArrowUp','KeyW')?1:has('ArrowDown','KeyS')?0:.45}
  else{
@@ -405,20 +440,23 @@ function stepD(dt){
   if(p.want!==null){const o=norm(p.want-p.a);turn=clamp(o*7,-1,1);thr=p.thr*(1-clamp((Math.abs(o)-.5)/.8,0,1))}
  }
  p.v+=(150+130*thr-p.v)*Math.min(1,dt*(150+130*thr<p.v?9:4.5));fly(p,turn,5.8-(p.v-150)/130*1.9,dt);bump(p,dt,true);
+}
+function follow(p,e,dt){
+ const dx=e.x-p.x,dy=e.y-p.y;
+ // caméra : décalée vers l'as, dézoome pour garder les deux avions en vue
+ const q=1-Math.exp(-dt*5.5),on=e.hp>0?1:0,ox=clamp(dx*.4*on,-W*.32/cam.z,W*.32/cam.z),oy=clamp(dy*.4*on,-H*.3/cam.z,H*.3/cam.z);
+ cam.x+=(p.x+ox-cam.x)*q;cam.y+=(p.y+oy-cam.y)*q;
+ cam.z+=(clamp(Math.min(W/(Math.abs(dx)+130),H/(Math.abs(dy)+170)),.62,.95)-cam.z)*q*.6;
+}
+function stepD(dt){
+ const p=G.p,e=G.ace;
+ G.banner-=dt;p.inv-=dt;p.cd-=dt;
+ // pilotage : freinage automatique dans les virages serrés, puis relance
+ pilot(p,dt);
  const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
  if(e.hp>0){
   // tir automatique quand l'as est dans l'axe
-  const w=G.w,sv=[760,560,450][w],lead=(o,vx,vy)=>{const t=Math.hypot(o.x-p.x,o.y-p.y)/sv;return norm(Math.atan2(o.y-p.y+vy*t,o.x-p.x+vx*t)-p.a)};
-  // un crayon ennemi dans l'axe est prioritaire (sauf avec ses propres crayons, trop précieux)
-  const q=w!==2&&G.pens.find(s=>Math.hypot(s.x-p.x,s.y-p.y)<240&&Math.abs(lead(s,s.vx,s.vy))<.25&&clear(p,s)),off=q?lead(q,q.vx,q.vy):lead(e,Math.cos(e.a)*e.v,Math.sin(e.a)*e.v);
-  const seen=clear(p,e);if(p.cd<=0&&(q||dist<470&&seen&&Math.abs(off)<[.3,.4,1][w])){
-   p.cd=WEAPONS[w].rate;const a=p.a+clamp(off,-.12,.12);
-   const add=(b,k,d,r,o)=>G.shots.push({k,x:p.x+Math.cos(a)*20-Math.sin(a)*(o||0),y:p.y+Math.sin(a)*20+Math.cos(a)*(o||0),vx:Math.cos(b)*sv,vy:Math.sin(b)*sv,d,r,t:w===2?1.8:500/sv,trail:[]});
-   if(w===0){p.side=-(p.side||1);add(a,0,1,5,p.side*7);snd(900,.04,'square',.012,500)}
-   if(w===1){for(let i=-2;i<3;i++)add(a+i*.13,1,1.2,7);snd(320,.08,'triangle',.06,120)}
-   if(w===2){add(a,2,6,8);snd(1200,.14,'sawtooth',.025,200)}
-   if(w){G.ammo[w]--;if(!G.ammo[w])G.w=0;hud()}
-  }
+  const seen=clear(p,e);autofire(p,e);
   // pilote adverse : poursuit, se dégage, évite les murs
   e.t+=dt;e.cd-=dt;e.hit-=dt;e.blind-=dt;e.evade-=dt;e.mine-=dt;
   const lt=dist/330*e.lead,aim=Math.atan2(p.y+Math.sin(p.a)*p.v*lt-e.y,p.x+Math.cos(p.a)*p.v*lt-e.x);let want=aim;
@@ -437,7 +475,13 @@ function stepD(dt){
     e.pens--;e.pcd=4+R()*5;G.pens.push({k:2,foe:1,x:e.x+Math.cos(e.a)*24,y:e.y+Math.sin(e.a)*24,vx:Math.cos(e.a),vy:Math.sin(e.a),t:4.5,trail:[]});snd(500,.5,'sawtooth',.06,1300)}
    if(e.cd<0&&dist<430&&dist>70&&seen&&Math.abs(norm(aim-e.a))<.28){e.left=e.burst;e.cd=e.rate;e.bt=0}
    if(e.left>0&&(e.bt-=dt)<=0){e.left--;e.bt=.16;for(let i=0;i<e.fan;i++){fire(e.x+Math.cos(e.a)*20,e.y+Math.sin(e.a)*20,e.a+clamp(norm(aim-e.a),-.15,.15)+(i-(e.fan-1)/2)*.2,330);G.bul.at(-1).t=1.7}snd(220,.07,'square',.02,120)}
-   if(e.mines&&e.mine<0){e.mine=e.mines;fire(e.x-Math.cos(e.a)*30,e.y-Math.sin(e.a)*30,0,0);G.bul.at(-1).t=6}
+   // Carreau : lâche une mine sur la route d'un crayon qui arrive par l'arrière ou le côté, puis doit recharger
+   if(e.guard&&(e.gcd=(e.gcd||0)-dt)<0){
+    const c=G.shots.find(s=>s.k===2&&s.t>0&&Math.hypot(s.x-e.x,s.y-e.y)<150&&Math.abs(norm(Math.atan2(s.y-e.y,s.x-e.x)-e.a))>=1);
+    if(c){e.gcd=e.guard;const d=Math.hypot(c.x-e.x,c.y-e.y),t=d/450,ix=e.x+Math.cos(e.a)*e.v*t-c.x,iy=e.y+Math.sin(e.a)*e.v*t-c.y,n=Math.hypot(ix,iy)||1,q=Math.max(30,d-45);
+     fire(c.x+ix/n*q,c.y+iy/n*q,0,0);G.bul.at(-1).t=e.mlife;e.mine=Math.max(e.mine,.8);snd(180,.1,'square',.03,90)}
+   }
+   if(e.mines&&e.mine<0){e.mine=e.mines;fire(e.x-Math.cos(e.a)*30,e.y-Math.sin(e.a)*30,0,0);G.bul.at(-1).t=e.mlife||6}
   }
   if(dist<34&&p.inv<=0){hurtAce(5);e.evade=1.2;hit();if(state!=='play')return}
  }else if((G.next-=dt)<0){
@@ -459,10 +503,136 @@ function stepD(dt){
  cross();
  const inA=o=>o.t>0&&o.x>0&&o.x<AW&&o.y>0&&o.y<AH;
  const ok=o=>inA(o)&&!inObs(o);G.shots=G.shots.filter(ok);G.bul=G.bul.filter(ok);G.loot=G.loot.filter(l=>!l.dead);
- // caméra : décalée vers l'as, dézoome pour garder les deux avions en vue
- const q=1-Math.exp(-dt*5.5),on=e.hp>0?1:0,ox=clamp(dx*.4*on,-W*.32/cam.z,W*.32/cam.z),oy=clamp(dy*.4*on,-H*.3/cam.z,H*.3/cam.z);
- cam.x+=(p.x+ox-cam.x)*q;cam.y+=(p.y+oy-cam.y)*q;
- cam.z+=(clamp(Math.min(W/(Math.abs(dx)+130),H/(Math.abs(dy)+170)),.62,.95)-cam.z)*q*.6;
+ follow(p,e,dt);
+}
+// ---------- Duel à deux ----------
+// Chaque téléphone pilote son avion et décide des coups qu'il reçoit : ce que l'on esquive à l'écran est vraiment esquivé.
+const PEN={v:360,w:3.4,t:3},SITE='https://thomas75007.github.io/escadrille-de-papier/',PFX='escadrille-papier-v1-',ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const btn=(n,t,c='')=>`<button data-n="${n}" class="${c}">${t}</button>`,num=(v,a,b)=>Number.isFinite(v)?clamp(v,a,b):a;
+function screen(t,x,html){menu(t,x,'as');$('aces').hidden=$('home').hidden=$('prog').hidden=true;$('net').innerHTML=html;$('net').hidden=false}
+function resume(){$('menu').hidden=true}
+function lobby(code=''){
+ leave();state='menu';screen('Duel à deux','Trois rounds, un point par avion abattu, et un round décisif en cas d\'égalité. Toutes les armes sont débloquées : 2 crayons et 1 bombe par round.',
+  btn('host','Créer une partie','red')+'<input id="code" maxlength="5" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters" spellcheck="false">'+btn('join','Rejoindre')+btn('quit','Retour','link'));
+ $('code').value=code;
+}
+function leave(){
+ vs=false;const n=net;net=null;if(!n)return;clearInterval(n.iv);clearTimeout(n.to);try{n.peer?.destroy()}catch{}
+}
+let libp;const lib=()=>self.Peer?Promise.resolve():libp??=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='vendor/peerjs.min.js';e.onload=ok;e.onerror=()=>{libp=null;ko()};document.head.append(e)});
+const FAIL={site:`Le service de connexion est injoignable. Vérifie ta connexion, et ouvre le jeu à l'adresse ${SITE}`,code:'Aucune partie ouverte avec ce code. Vérifie-le, ou demande à ton ami de garder son jeu ouvert.',slow:'Les deux téléphones n\'arrivent pas à se joindre. Essayez sur le même wifi.',lost:'La connexion avec ton adversaire est coupée.'};
+function fail(k){leave();state='menu';screen(k==='lost'?'Partie interrompue':'Connexion impossible',FAIL[k],btn('lobby','Recommencer','red')+btn('quit','Retour à l\'accueil','link'))}
+async function connect(host,code){
+ leave();audio();const me=net={host,code,win:0,lose:0,k:0,r:0,last:0};
+ screen('Connexion',host?'Création de la partie…':'Recherche de la partie…',btn('quit','Annuler','link'));
+ try{await lib()}catch{if(net===me)fail('site');return}
+ if(net!==me)return;
+ const peer=me.peer=new Peer(host?PFX+code:undefined,PEER_OPTS);
+ me.to=setTimeout(()=>{if(net===me&&!me.ready)fail('site')},15000);
+ peer.on('open',()=>{
+  if(net!==me)return;me.ready=true;clearTimeout(me.to);if(me.open||me.conn)return;
+  if(host)return waiting(code);
+  attach(me,peer.connect(PFX+code,{serialization:'json'}));me.to=setTimeout(()=>{if(net===me&&!me.open)fail('slow')},20000)});
+ peer.on('connection',c=>{if(net!==me||me.conn){c.on('open',()=>c.close());return}attach(me,c);me.to=setTimeout(()=>{if(net===me&&!me.open)me.conn=null},20000)});
+ peer.on('disconnected',()=>setTimeout(()=>{if(net===me&&!document.hidden)wake()},1500));
+ peer.on('error',e=>{if(net!==me||me.open)return;if(e.type==='unavailable-id'&&!me.ready)connect(true,newCode());else if(e.type==='peer-unavailable')fail('code');else if(!me.ready)fail('site')});
+}
+const PEER_OPTS={};
+const newCode=()=>Array.from({length:5},()=>ALPHA[R()*ALPHA.length|0]).join('');
+function waiting(code){screen('Ta partie est prête','Donne ce code à ton ami. Garde le jeu ouvert en l\'attendant.',`<strong>${code}</strong>`+btn('share','Envoyer le lien','red')+btn('quit','Annuler','link'))}
+// au retour sur la page (après l'envoi du code par message, par exemple), on se réinscrit si besoin
+function wake(){if(!net)return;net.last=performance.now();const q=net.peer;if(q&&q.disconnected&&!q.destroyed)try{q.reconnect()}catch{}}
+function attach(me,c){
+ me.conn=c;
+ c.on('open',()=>{if(net!==me)return;me.open=true;clearTimeout(me.to);me.last=performance.now();
+  me.iv=setInterval(()=>{if(net!==me)return;tell({t:'p'});if(!document.hidden&&performance.now()-me.last>8000)fail('lost')},1000);
+  if(me.host)launch(1)});
+ c.on('data',d=>{if(net===me&&d&&typeof d==='object'){me.last=performance.now();hear(d)}});
+ c.on('close',()=>{if(net===me&&me.open)fail('lost')});
+}
+function tell(o){const c=net?.conn;if(c?.open)try{o.r=net.r;c.send(o)}catch{}}
+// Match en trois rounds ; s'arrête dès que l'écart est irrattrapable, continue tant qu'il y a égalité après le troisième
+const ended=()=>net.k<3?Math.abs(net.win-net.lose)>3-net.k:net.win!==net.lose;
+function launch(k){let m;do m=R()*MAPS.length|0;while(m===net.m);net.r++;tell({t:'go',m,k});begin(m,k)}
+function begin(m,k){net.m=m;net.k=k;if(k===1)net.win=net.lose=0;net.a1=net.a2=false;net.seq=0;net.in=0;vs=true;mode='duel';drag=null;keys.clear();reset({wave:m+1});state='play';resume()}
+function setupV(){
+ const p=G.p,h=net.host,A=[260,AH-260],B=[AW-260,260],[x,y]=h?A:B,[u,v]=h?B:A,a=Math.atan2(v-y,u-x);
+ Object.assign(p,{x,y,a,v:200,tn:0,want:null,thr:.5,ctl:'',trail:[],inv:0});
+ G.ace={name:'Adversaire',k:'dart',cols:FOES.kami.cols,hp:RES,top:RES,x:u,y:v,a:norm(a+Math.PI),v:200,bank:0,hit:0,trail:[],to:null};
+ G.ammo=[Infinity,30,2];G.bombs=1;G.cdn=3;G.tick=0;G.lootT=5;G.banner=0;G.next=0;cam.x=x;cam.y=y;
+}
+// messages reçus : tout est borné, rien n'est affiché tel quel
+function hear(d){
+ if(d.t==='go'){if(!net.host){net.r=num(d.r,0,1e6)|0;begin(num(d.m,0,MAPS.length-1)|0,num(d.k,1,99)|0)}return}
+ if(d.t==='again'){net.a2=true;if(net.a1&&net.host)launch(1);return}
+ if(!vs||d.r!==net.r)return;
+ if(d.t==='d'){if(state==='play')overV(1);else if(state==='over'&&G.lost)overV(0);return}
+ if(state!=='play')return;
+ const e=G.ace,p=G.p,x=num(d.x,0,AW),y=num(d.y,0,AH);
+ if(d.t==='s'){if(d.n<=net.in)return;net.in=d.n;const hp=num(d.h,0,RES);if(hp<e.hp){e.hit=.08;if(e.hp-hp>5)G.fx.push({txt:'Touché !',x:e.x,y:e.y-30,vx:0,vy:-40,t:1})}
+  e.hp=Math.max(.01,hp);e.v=num(d.v,0,320);e.to={x,y,a:num(d.a,-4,4)}}
+ if(d.t==='f'){const w=num(d.w,0,2)|0,l=volley(w,x,y,num(d.a,-4,4),d.s<0?-1:1,d.id);for(const q of l)q.foe=1;if(w===2){G.pens.push(l[0]);snd(500,.5,'sawtooth',.06,1300)}else G.rs.push(...l)}
+ if(d.t==='c'){const q=G.shots.find(q=>q.k===2&&q.id===d.id);if(q){q.t=0;scraps(q.x,q.y,['#ffd23c','#f7dfb8'],10);G.fx.push({txt:'Abattu en vol',x:q.x,y:q.y-20,vx:0,vy:-30,t:1.2})}}
+ if(d.t==='b'){splash(x,y);G.shots=[];if(Math.hypot(p.x-x,p.y-y)<340){G.blind=3;hurtMe(7)}}
+ if(d.t==='l'&&G.loot.length<4)G.loot.push({id:d.id,k:['ball','pen','tape','ink'][num(d.k,0,3)|0],x,y,t:0});
+ if(d.t==='lt')G.loot=G.loot.filter(l=>l.id!==d.id);
+}
+function splash(x,y){shake=.4;snd(160,.7,'sawtooth',.09,30);for(let i=0;i<8;i++){const a=R()*T,d=R()*230;G.ink.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:40+R()*60,t:1.6,a:R()*T})}}
+function bombV(){G.bombs--;G.rs=[];G.pens=[];splash(G.p.x,G.p.y);tell({t:'b',x:G.p.x,y:G.p.y});hud()}
+function hurtMe(d){
+ const p=G.p;if(state!=='play'||G.res<=0)return;G.res-=d;G.hp=Math.ceil(Math.max(0,G.res)/RES*5);
+ shake=Math.max(shake,d>3?.35:.08);scraps(p.x,p.y,['#fff','#b9c7e6'],d>3?14:3);snd(140,d>3?.35:.08,'square',.06,60);hud();
+ if(G.res<=0){tell({t:'d'});overV(-1)}
+}
+function overV(w){
+ // w : 1 j'ai abattu l'autre, -1 il m'a abattu, 0 les deux avions sont tombés ensemble (un point chacun)
+ if(w>=0){net.win++;scraps(G.ace.x,G.ace.y,G.ace.cols,45);G.ace.hp=0}else net.lose++;
+ state='over';G.lost=w<0;hud();if(w>0)snd(400,.8,'sine',.09,1200);else if(w<0)snd(300,.9,'sawtooth',.06,40);
+ const end=ended(),won=net.win>net.lose,sc=`${net.win} à ${net.lose}`;
+ if(end)screen(won?'Match gagné':'Match perdu',`Score final : ${sc}.`,btn('again','Revanche','red')+btn('quit','Quitter','link'));
+ else screen(w>0?'Round gagné':w<0?'Round perdu':'Les deux avions sont abattus',`Score : ${sc}. ${net.k>=3?'Égalité : round décisif':'Prochain round'} dans un instant.`,btn('quit','Quitter','link'));
+ const me=net,rd=net.r;if(net.host&&w!==0)setTimeout(()=>{if(net===me&&net.r===rd&&!ended())launch(net.k+1)},3500);
+}
+$('net').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)return;
+ if(n==='host')connect(true,newCode());
+ if(n==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5)connect(false,c);else{$('txt').textContent='Le code comporte 5 caractères.';$('code').focus()}}
+ if(n==='lobby')lobby();if(n==='quit')home();if(n==='back')resume();
+ if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de ton adversaire.',btn('quit','Quitter','link'))}
+ if(n==='share'&&net){const url=location.href.split('#')[0]+'#'+net.code,b=e.target;
+  const copy=()=>navigator.clipboard.writeText(url).then(()=>b.textContent='Lien copié',()=>b.textContent=url);
+  if(navigator.share)navigator.share({title:'Escadrille de papier',text:'Duel d\'avions en papier, code '+net.code,url}).catch(x=>{if(x.name!=='AbortError')copy()});else copy()}
+};
+function stepV(dt){
+ const p=G.p,e=G.ace;p.cd-=dt;G.blind-=dt;e.hit-=dt;
+ if(G.cdn>0){G.cdn-=dt;follow(p,e,dt);return}
+ pilot(p,dt);
+ // adversaire : on prolonge son vol entre deux messages, puis on corrige en douceur
+ if(e.to){const o=e.to,q=1-Math.exp(-dt*12);o.x=clamp(o.x+Math.cos(o.a)*e.v*dt,24,AW-24);o.y=clamp(o.y+Math.sin(o.a)*e.v*dt,24,AH-24);
+  const da=norm(o.a-e.a);e.bank+=(clamp(da*4,-1,1)-e.bank)*Math.min(1,dt*7);e.a=norm(e.a+da*q);
+  if(Math.hypot(o.x-e.x,o.y-e.y)>250){e.x=o.x;e.y=o.y}
+  e.x+=Math.cos(o.a)*e.v*dt;e.y+=Math.sin(o.a)*e.v*dt;e.x+=(o.x-e.x)*q;e.y+=(o.y-e.y)*q;
+  e.tr=(e.tr||0)-dt;if(e.tr<0){e.tr=.05;e.trail.push([e.x,e.y]);if(e.trail.length>20)e.trail.shift()}}
+ if(G.blind<=0)autofire(p,e);
+ if((G.tick-=dt)<=0){G.tick=.04;tell({t:'s',n:++net.seq,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,a:Math.round(p.a*1e3)/1e3,v:Math.round(p.v),h:Math.round(G.res*10)/10})}
+ // mes projectiles : l'impact affiché est indicatif, l'adversaire fait foi
+ for(const s of G.shots){if(s.k===2)seek(s,[e],dt,PEN.v,PEN.w);s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;if(Math.hypot(e.x-s.x,e.y-s.y)<FOES.dart.r+s.r){s.t=0;scraps(s.x,s.y,e.cols,2)}}
+ // les siens
+ for(const s of G.rs){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<FOES.dart.r+s.r){s.t=0;hurtMe(s.d);if(state!=='play')return}}
+ for(const s of G.pens){
+  seek(s,[p],dt,PEN.v,PEN.w);s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;
+  const b=G.shots.find(b=>b.k!==2&&b.t>0&&Math.hypot(b.x-s.x,b.y-s.y)<20);
+  if(b){b.t=s.t=0;tell({t:'c',id:s.id});G.fx.push({txt:'Détruit',x:s.x,y:s.y-16,vx:0,vy:-40,t:.8})}
+  if(inObs(s))s.t=0;
+  if(s.t<=0){scraps(s.x,s.y,['#e03a24','#f7dfb8'],12);snd(600,.12,'square',.05,150);continue}
+  if(Math.hypot(s.x-p.x,s.y-p.y)<21){s.t=0;hurtMe(Math.ceil(RES*.55));if(state!=='play')return}
+ }
+ p.inv-=dt;if(p.inv<=0&&Math.hypot(e.x-p.x,e.y-p.y)<30){p.inv=1;hurtMe(4);if(state!=='play')return}
+ if(net.host&&(G.lootT-=dt)<0){G.lootT=6;const x=100+R()*(AW-200),y=100+R()*(AH-200);
+  if(G.loot.length<3&&!G.obs.some(o=>Math.hypot(o.x-x,o.y-y)<90)){const q=R(),k=q<.6?0:2,id=G.lid=(G.lid||0)+1;G.loot.push({id,k:['ball','pen','tape','ink'][k],x,y,t:0});tell({t:'l',id,k,x,y})}}
+ for(const l of G.loot){l.t+=dt;if(Math.hypot(p.x-l.x,p.y-l.y)<38){take(l);tell({t:'lt',id:l.id});if(l.k==='tape'){G.res=Math.min(RES,G.res+8);G.hp=Math.ceil(G.res/RES*5)}hud()}}
+ const ok=o=>o.t>0&&o.x>0&&o.x<AW&&o.y>0&&o.y<AH&&!inObs(o);
+ G.shots=G.shots.filter(ok);G.rs=G.rs.filter(ok);G.pens=G.pens.filter(ok);G.loot=G.loot.filter(l=>!l.dead);
+ follow(p,e,dt);
 }
 function drift(dt){for(const f of G.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.97;f.t-=dt;f.a+=dt*5}G.fx=G.fx.filter(f=>f.t>0);for(const i of G.ink)i.t-=dt;G.ink=G.ink.filter(i=>i.t>0)}
 
@@ -511,8 +681,8 @@ function room(){
  if(F<W){g.fillStyle='#0b3947aa';g.fillRect(0,0,L,H);g.fillRect(L+F,0,W-L-F,H)}
 }
 function shot(s){
- if(s.k===0){g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.roundRect(-3.500,-9,7,18,3.5);g.moveTo(0,-5);g.lineTo(0,6);g.stroke()}
- if(s.k===1){poly(g,[[-6,-2],[-2,-7],[5,-5],[7,2],[2,7],[-5,5]],'#fff');poly(g,[[0,0],[7,2],[2,7],[-5,5]],'#bccbe6')}
+ if(s.k===0){g.strokeStyle=s.foe?'#ff8a73':'#fff';g.lineWidth=s.foe?2.4:1.8;g.beginPath();g.roundRect(-3.500,-9,7,18,3.5);g.moveTo(0,-5);g.lineTo(0,6);g.stroke()}
+ if(s.k===1){poly(g,[[-6,-2],[-2,-7],[5,-5],[7,2],[2,7],[-5,5]],s.foe?'#ffb3a3':'#fff');poly(g,[[0,0],[7,2],[2,7],[-5,5]],s.foe?'#d9583f':'#bccbe6')}
  if(s.k===2){g.fillStyle=s.foe?'#f4553d':'#ffd23c';g.fillRect(-4,-12,8,32);g.fillStyle=s.foe?'#a3200f':'#e0a514';g.fillRect(1,-12,3,32);poly(g,[[-4,-12],[0,-24],[4,-12]],'#f7dfb8');poly(g,[[-1.500,-19],[0,-24],[1.500,-19]],'#222');g.fillStyle='#ff8fb0';g.fillRect(-4,20,8,5)}
 }
 function loot(l){
@@ -575,6 +745,7 @@ function drawDuel(){
  for(const s of G.shots){if(s.k===2)trail(s,'#ffd23c');at(s.x,s.y,Math.atan2(s.vx,-s.vy),1,()=>shot(s))}
  if(e.hp>0)at(e.x,e.y,e.a+Math.PI/2,1.15,()=>plane(e.k,e.hit>0?['#fff','#fff','#ddd']:e.cols,e.bank));
  if(vis)at(p.x,p.y,p.a+Math.PI/2,1.15,()=>plane('me',ME,p.bank));
+ for(const s of G.rs)at(s.x,s.y,Math.atan2(s.vx,-s.vy),1,()=>shot(s));
  drawBul();
  for(const s of G.pens){trail(s,'#ff6a52');g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(s.x,s.y,24+(calm?0:Math.sin(time*14)*4),0,T);g.stroke();at(s.x,s.y,Math.atan2(s.vx,-s.vy),1.25,()=>shot(s))}
  drawFx();g.restore();
@@ -584,6 +755,11 @@ function drawDuel(){
   arrow(e,e.cols[1]);
   const w=Math.min(W-60,340),l=(W-w)/2;g.fillStyle='#06232c';g.fillRect(l-3,11,w+6,14);g.fillStyle=e.cols[0];g.fillRect(l,14,w*Math.max(0,e.hp/e.top),8);
   g.textAlign='center';label(e.name,W/2,46,20);
+ }
+ if(vs){
+  if(G.blind>0&&state==='play'){g.globalAlpha=Math.min(1,G.blind*2)*.94;g.fillStyle='#14265c';for(const[x,y,q]of[[.2,.2,.2],[.78,.27,.24],[.45,.42,.17],[.14,.6,.22],[.85,.64,.2],[.5,.8,.24]]){g.beginPath();for(let i=0;i<40;i++){const u=i/40*T,m=q*Math.min(W,H)*(.8+.2*Math.sin(u*7)*Math.cos(u*3));g.lineTo(x*W+Math.cos(u)*m,y*H+Math.sin(u)*m)}g.fill()}g.globalAlpha=1}
+  if(state==='play'){const w=Math.min(W-60,340),l=(W-w)/2;g.fillStyle='#06232c';g.fillRect(l-3,H-25,w+6,14);g.fillStyle='#fff';g.fillRect(l,H-22,w*Math.max(0,G.res/RES),8);g.textAlign='center';label('Toi',W/2,H-32,18)}
+  if(G.cdn>0){g.textAlign='center';label(Math.ceil(G.cdn),W/2,H*.4,110);label('Ton avion est le blanc',W/2,H*.4+40,22);label(net.k>3?'Round décisif':'Round '+net.k,W/2,H*.4-105,40)}
  }
  if(state==='play'&&drag&&p.ctl==='touch'){const b=cv.getBoundingClientRect(),x=(drag.ox-b.left)/S,y=(drag.oy-b.top)/S;
   g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,42/S,0,T);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc((drag.x-b.left)/S,(drag.y-b.top)/S,16,0,T);g.fill();g.globalAlpha=1}
@@ -595,7 +771,7 @@ function draw(){
  if(mode==='duel'&&state!=='menu')return drawDuel();
  room();
  if(state==='menu'){
-  const s=Math.min(6.2,H/125,W/62),x=W/2+Math.sin(time*.8)*14,y=H*.27+Math.sin(time*1.3)*7,b=Math.sin(time*.8+1.5)*.35;
+  const s=Math.min(6.2,H/270,W/110),x=W/2+Math.sin(time*.8)*14,y=H*.1+Math.sin(time*1.3)*7,b=Math.sin(time*.8+1.5)*.35;
   at(x+34,y+52,.35,s,()=>plane('me',0,b,'#06232c66'));
   at(W*.14,H*.14,2.5,1.9,()=>plane('kami',FOES.kami.cols));at(W*.86,H*.42,-2.3,1.8,()=>plane('glider',FOES.glider.cols));
   at(x,y,.35,s,()=>plane('me',ME,b));return}
@@ -625,7 +801,7 @@ let last=0;
 function loop(t){
  const dt=Math.min(.033,(t-last)/1000||.016);last=t;
  if(state!=='pause'){time+=dt;if(!calm||state==='play')scroll+=dt*(state==='play'?70:25);shake=Math.max(0,shake-dt)}
- if(state==='play')(mode==='duel'?stepD:step)(dt);if(state==='play'||state==='over')drift(dt);
+ if(state==='play')(vs?stepV:mode==='duel'?stepD:step)(dt);if(state==='play'||state==='over')drift(dt);
  if(G.toast&&state==='play'&&(G.toast.t-=dt)<0)G.toast=null;
  draw();toast();requestAnimationFrame(loop);
 }
@@ -633,10 +809,11 @@ const ro=new ResizeObserver(size);
 function boot(d){
  merge(d?.P);size();ro.observe(cv);home();
  if(d?.g){const{mode:m,...q}=d.g;mode=m||'waves';foe=mode==='duel'?q.wave-1:0;reset(q);state='pause';menu('Pause','Partie retrouvée : '+$('lab').textContent.toLowerCase()+' '+G.wave+', '+G.score+' points.','Reprendre')}
+ const c=/^#([A-Z0-9]{5})$/.exec(location.hash);if(c){try{history.replaceState(null,'',location.pathname)}catch{}lobby(c[1]);$('txt').textContent='Touche Rejoindre pour entrer dans la partie de ton ami.'}
  requestAnimationFrame(loop);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>state==='play'||state==='pause'?{P,g:{mode,score:G.score,wave:G.wave,hp:G.hp,w:G.w,ammo:[0,G.ammo[1],G.ammo[2]],bombs:G.bombs,kills:G.kills}}:{P});
+hot?.snapshot?.(()=>!vs&&(state==='play'||state==='pause')?{P,g:{mode,score:G.score,wave:G.wave,hp:G.hp,w:G.w,ammo:[0,G.ammo[1],G.ammo[2]],bombs:G.bombs,kills:G.kills}}:{P});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
 }
 </script></body></html>

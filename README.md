@@ -1,6 +1,8 @@
 # Escadrille de papier
 
-Mini-jeu de bataille d'avions en papier, vu de dessus, dans une salle de classe. Tout tient dans un seul fichier, `index.html`, sans installation ni compilation.
+Mini-jeu de bataille d'avions en papier, vu de dessus, dans une salle de classe. Tout le jeu tient dans `index.html`, sans installation ni compilation. Seul le duel à deux utilise un second fichier, `vendor/peerjs.min.js`.
+
+Jouer en ligne : https://thomas75007.github.io/escadrille-de-papier/
 
 ## Lancer le jeu
 
@@ -10,6 +12,7 @@ Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. U
 
 - **Escadrilles** : des vagues d'ennemis, avec une grue en origami comme boss toutes les cinq vagues.
 - **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
+- **Duel à deux** : un contre un entre deux téléphones, avec un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
 
 ## Commandes
 
@@ -45,7 +48,12 @@ Dans le script de `index.html` :
 - `FOES` : ennemis du mode Escadrilles
 - `ACES` : adversaires du mode Duel
 - `MAPS` : obstacles de chaque arène
+- `RES` et `PEN` : résistance des joueurs et vol des crayons dans le duel à deux
 
 ## Sauvegarde
 
 La progression est enregistrée dans le navigateur (`localStorage`). Elle ne suit pas d'un appareil à l'autre.
+
+## Duel à deux : connexion
+
+Les téléphones communiquent en direct grâce à [PeerJS](https://peerjs.com) 1.5.5 (licence MIT, copie dans `vendor/`). Son serveur public sert à la mise en relation. Chaque téléphone décide des coups qu'il reçoit : le mode est prévu pour jouer entre amis, sans protection contre la triche.
