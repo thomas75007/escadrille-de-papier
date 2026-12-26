@@ -46,6 +46,7 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0
 #modes button{background:var(--paper);color:var(--ink);border-radius:8px;padding:12px 10px 10px;font-size:14px;line-height:1.35;box-shadow:0 5px 0 #a9b6c4;display:flex;flex-direction:column;gap:5px;align-items:center}
 #modes b{font:400 28px/1 var(--big);color:#c32a16}
 #modes small{font-size:13px;margin-top:auto}
+@media(max-width:480px){#modes{grid-template-columns:minmax(0,1fr)}#modes span{display:none}#modes button{display:block;padding:9px 10px 8px}#modes b{display:block;font-size:26px}#modes small{display:block;line-height:1.3}#modes small:empty{display:none}#bossb{margin-top:12px}#prog{margin-top:10px}#best:empty{display:none}}
 #modes button:active{transform:translateY(4px);box-shadow:0 1px 0 #a9b6c4}
 #menu.solid{background:#0b3947f2}
 #menu.solid h1{font-size:44px}
@@ -86,8 +87,8 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0
   <h1 id="ttl">Escadrille de papier</h1>
   <p id="txt"></p>
   <div id="modes">
-   <button data-m="waves"><b>Escadrilles</b>Des vagues d'avions et cinq boss. Glisse pour te déplacer.<small id="rw"></small></button>
-   <button data-m="duel"><b>Duel contre un as</b>Choisis ton adversaire parmi cinq as. Glisse pour donner le cap.<small id="rd"></small></button>
+   <button data-m="waves"><b>Escadrilles</b>Des vagues d'avions et cinq boss.<span> Glisse pour te déplacer.</span><small id="rw"></small></button>
+   <button data-m="duel"><b>Duel contre un as</b>Choisis ton adversaire parmi cinq as.<span> Glisse pour donner le cap.</span><small id="rd"></small></button>
    <button data-m="vs"><b>Duel contre un ami</b>Chacun sur son téléphone, avec un code.</button>
   </div>
   <button id="bossb"></button>
