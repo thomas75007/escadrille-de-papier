@@ -140,7 +140,7 @@ const FOES={
  dragon:{boss:5,name:'Le Dragon',info:'Souffle qui balaie, crayons à mi-vie',hp:430,r:52,pts:3000,cols:['#ff7350','#cb321d','#741408']}
 };
 const BOSS=Object.keys(FOES).filter(k=>FOES[k].boss),PEN_HIT=55; // dégâts d'un crayon en mode Escadrilles
-const GAP=50; // demi-largeur de la brèche du souffle du Dragon
+const GAP=38; // demi-largeur de la brèche du souffle du Dragon
 const bossOf=n=>BOSS[(n/5-1)%BOSS.length],lapOf=n=>(n/5-1)/BOSS.length|0; // au-delà de la vague 25, on recommence un tour plus dur
 // Progression : points cumulés dans les deux modes, as battus, record par as
 const LOCKS=[{n:'Boulettes',at:1500},{n:'Crayons',at:4000},{n:'Bombe',at:8000}]; // seuils de déblocage, en points cumulés
