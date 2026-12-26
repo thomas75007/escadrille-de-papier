@@ -229,10 +229,10 @@ function pause(){
  if(vs){if(state==='play'){if($('menu').hidden)screen('Quitter le duel ?','La partie continue pendant que ce menu est ouvert.',btn('quit','Quitter le duel','red')+btn('back','Revenir au jeu'));else resume()}return}
  if(state==='play'){state='pause';menu('Pause',$('lab').textContent+' '+G.wave+', '+G.score+' points.','Reprendre')}else if(state==='pause')go()}
 let from=1; // vague de départ choisie en mode Escadrilles
+const restart=()=>Math.floor((P.wave-1)/5)*5+1; // début du groupe de cinq vagues : jamais directement au boss
 function arcade(){
- mode='waves';state='menu';if(P.wave<2){from=1;return go()}
- const n=P.wave,b=n%5?'':` Tu y affrontes ${FOES[bossOf(n)].name.replace(/^L/,'l')}.`;
- screen('Escadrilles',`Ta vague la plus lointaine est la ${n}.${b} Dans les deux cas, tu repars avec 5 vies et un score à zéro.`,btn('far','Reprendre à la vague '+n,'red')+btn('one','Recommencer à la vague 1')+btn('quit','Retour','link'));
+ mode='waves';state='menu';const n=restart();if(n<2){from=1;return go()}
+ screen('Escadrilles',`Tu as atteint la vague ${P.wave}. La reprise se fait au début du groupe de cinq vagues, avant le boss. Dans les deux cas, tu repars avec 5 vies et un score à zéro.`,btn('far','Reprendre à la vague '+n,'red')+btn('one','Recommencer à la vague 1')+btn('quit','Retour','link'));
 }
 function go(){audio();if(state!=='pause')reset({wave:mode==='duel'?foe+1:from});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
 function record(){const rec=G.score>best;if(rec){best=G.score;try{localStorage.setItem('escadrille-best',best)}catch{}}return rec}
@@ -685,7 +685,7 @@ $('net').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)retur
  if((n==='host'||n==='join')&&!named())return;
  if(n==='host')connect(true,newCode());
  if(n==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5)connect(false,c);else{$('txt').textContent='Le code comporte 5 caractères.';$('code').focus()}}
- if(n==='far'||n==='one'){from=n==='far'?P.wave:1;state='menu';go()}
+ if(n==='far'||n==='one'){from=n==='far'?restart():1;state='menu';go()}
  if(n==='lobby')lobby();if(n==='quit')home();if(n==='back')resume();
  if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de '+rival()+'.',btn('quit','Quitter','link'))}
  if(n==='share'&&net){const url=location.href.split('#')[0]+'#'+net.code,b=e.target;
