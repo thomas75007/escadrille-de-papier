@@ -12,7 +12,7 @@ Ouvrir `index.html` dans un navigateur récent, sur ordinateur ou téléphone. U
 
 - **Escadrilles** : des vagues d'ennemis, avec une grue en origami comme boss toutes les cinq vagues.
 - **Duel** : un contre un en vol libre face à cinq as (Citron, Flamant, Piment, Carreau, Le Major). Battre un as débloque le suivant.
-- **Duel contre un ami** : un contre un entre deux téléphones, avec un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
+- **Duel contre un ami** : un contre un entre deux téléphones, avec un pseudo et un code de partie. Trois rounds, un point par avion abattu, round décisif en cas d'égalité. Toutes les armes sont débloquées, avec 2 crayons et 1 bombe par round.
 
 ## Commandes
 

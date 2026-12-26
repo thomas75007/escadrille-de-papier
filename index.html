@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Escadrille de papier</title>
 <meta name="claude:search" content="Mini-jeu de tir en français : on pilote un avion en papier au-dessus d'une salle de classe et on abat des escadrilles d'avions en papier. Deux modes au choix : des vagues d'ennemis avec une grue en origami comme boss, ou un duel aérien en vol libre contre cinq as ou contre un ami sur un autre téléphone, entre globes, piles de livres et ventilateurs. On choisit son as, chaque victoire débloque le suivant, et les points cumulés débloquent les armes. Vue de dessus, au doigt, à la souris ou au clavier. Shoot 'em up, shmup, paper plane battle.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
 <style>
 :root{color-scheme:light;--deep:#0b3947;--floor:#17627a;--paper:#fbfaf4;--ink:#17305c;--red:#e03a24;--big:"Londrina Solid",Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--paper);font:16px/1.45 Andika,Verdana,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-button{font:inherit;cursor:pointer;touch-action:manipulation;border:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0;margin:0;background:var(--deep);color:var(--paper);font:16px/1.45 Andika,Verdana,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;cursor:pointer;touch-action:none;border:0}
 button:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -23,6 +23,7 @@ header small{font:13px/1.2 Andika,sans-serif;color:#b5d6de}
 #life svg{width:18px;height:22px;fill:var(--paper)}#life .off{fill:#28596a}
 header button{width:44px;height:44px;border-radius:8px;background:#164f60;color:var(--paper);display:grid;place-items:center}
 header button svg{width:22px;height:22px;fill:currentColor}
+#pause.quit{width:auto;padding:0 14px;font:400 19px/1 var(--big);background:var(--red);color:#fff}
 #snd[aria-pressed=false]{color:#6fa0ae}
 </style>
 <header>
@@ -36,6 +37,7 @@ header button svg{width:22px;height:22px;fill:currentColor}
 main{flex:1;position:relative;min-height:0;background:var(--floor)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:16px 16px 5%;text-align:center;overflow:auto;background:linear-gradient(#0b394700 18%,#0b3947ee 46%)}
+#menu,#menu *{touch-action:pan-y}
 #menu[hidden]{display:none}
 h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0 2px 12px #0b3947;text-wrap:balance}
 #menu p{margin:0 0 14px;max-width:34em}
@@ -61,7 +63,9 @@ h1{font:900 clamp(44px,13vw,76px)/.95 var(--big);margin:auto 0 8px;text-shadow:0
 #net button{background:var(--paper);color:var(--ink)}
 #net button.red{background:var(--red);color:#fff}
 #net button.link{background:none;color:var(--paper);font:16px Andika,sans-serif;text-decoration:underline;min-height:44px}
-#net input{border:0;background:#fff;color:var(--ink);letter-spacing:.2em;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#net input{border:0;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+#net #code{letter-spacing:.2em;text-transform:uppercase}
+#net label{width:100%;text-align:left;font-size:14px;display:grid;gap:4px}
 #net strong{font:900 60px/1 var(--big);letter-spacing:.12em;color:#ffd23c;user-select:text;-webkit-user-select:text}
 #prog{width:100%;max-width:340px;margin-top:16px;font-size:14px}
 #prog i{display:block;height:8px;border-radius:4px;background:#164f60;margin-top:6px;overflow:hidden}
@@ -170,8 +174,10 @@ function audio(){try{ac??=new AudioContext();ac.resume()}catch{}}
 // Interface
 $('life').innerHTML='<svg viewBox="0 0 18 22"><path d="M9 0l9 21-9-5-9 5z"/></svg>'.repeat(5);
 const wb=[...document.querySelectorAll('[data-w]')];
+const PAUSE=$('pause').innerHTML;
+function quitBtn(){const b=$('pause');if(b.classList.contains('quit')===vs)return;b.classList.toggle('quit',vs);b.innerHTML=vs?'Quitter':PAUSE;b.setAttribute('aria-label',vs?'Quitter le duel':'Pause')}
 function hud(){
- $('life').hidden=vs;$('sl').textContent=vs?'Vie':'Score';$('score').textContent=vs?Math.ceil(Math.max(0,G.res)/RES*100)+' %':G.score;$('wave').textContent=vs?net.win+'-'+net.lose:G.wave+(mode==='duel'?'/5':'');$('lab').textContent=vs?(net.k>3?'Décisif':'Round '+net.k+'/3'):mode==='duel'?'As':'Vague';
+ $('life').hidden=vs;quitBtn();$('sl').textContent=vs?'Vie':'Score';$('score').textContent=vs?Math.ceil(Math.max(0,G.res)/RES*100)+' %':G.score;$('wave').textContent=vs?net.win+'-'+net.lose:G.wave+(mode==='duel'?'/5':'');$('lab').textContent=vs?(net.k>3?'Décisif':'Round '+net.k+'/3'):mode==='duel'?'As':'Vague';
  [...$('life').children].forEach((e,i)=>e.classList.toggle('off',i>=G.hp));$('life').setAttribute('aria-label',G.hp+' vies sur 5');
  wb.forEach((b,i)=>{b.setAttribute('aria-pressed',G.w===i);if(i)slot(b,i-1,G.ammo[i])});slot($('bomb'),2,G.bombs);
 }
@@ -201,7 +207,7 @@ function picker(){
 $('aces').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){foe=+b.dataset.a;state='menu';go()}};
 function pick(i){if(G.ammo[i]>0&&state==='play'&&(!i||open_(i-1))){G.w=i;snd(500,.06,'sine',.05,700);hud()}}
 function pause(){
- if(vs){if(state==='play'){if($('net').hidden)screen('Duel en cours','La partie continue pendant que ce menu est ouvert.',btn('back','Revenir au jeu','red')+btn('quit','Quitter le duel','link'));else resume()}return}
+ if(vs){if(state==='play'){if($('menu').hidden)screen('Quitter le duel ?','La partie continue pendant que ce menu est ouvert.',btn('quit','Quitter le duel','red')+btn('back','Revenir au jeu'));else resume()}return}
  if(state==='play'){state='pause';menu('Pause',$('lab').textContent+' '+G.wave+', '+G.score+' points.','Reprendre')}else if(state==='pause')go()}
 function go(){audio();if(state!=='pause')reset(mode==='duel'?{wave:foe+1}:{});state='play';keys.clear();$('menu').hidden=true;$('go').blur()}
 function over(win){
@@ -226,7 +232,7 @@ function bomb(){
 // Commandes
 const keys=new Set();
 addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'){if(e.code==='Enter')$('net').querySelector('[data-n=join]')?.click();return}
+ if(e.target.tagName==='INPUT'){if(e.code==='Enter'&&e.target.id==='code')$('net').querySelector('[data-n=join]')?.click();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyP'||e.code==='Escape')return pause();
  if(e.code==='KeyM')return $('snd').click();
@@ -510,18 +516,22 @@ function stepD(dt){
 const PEN={v:360,w:3.4,t:3},SITE='https://thomas75007.github.io/escadrille-de-papier/',PFX='escadrille-papier-v1-',ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const btn=(n,t,c='')=>`<button data-n="${n}" class="${c}">${t}</button>`,num=(v,a,b)=>Number.isFinite(v)?clamp(v,a,b):a;
 function screen(t,x,html){menu(t,x,'as');$('aces').hidden=$('home').hidden=$('prog').hidden=true;$('net').innerHTML=html;$('net').hidden=false}
-function resume(){$('menu').hidden=true}
+function resume(){document.activeElement?.blur?.();scrollTo(0,0);$('menu').hidden=true}
+let nick='';try{nick=tidy(localStorage.getItem('escadrille-pseudo'))}catch{}
+function tidy(v){return typeof v==='string'?Array.from(v.replace(/[\p{C}\s]+/gu,' ').trim()).slice(0,12).join('').trim():''}
+// pseudo obligatoire avant de créer ou de rejoindre une partie
+function named(){nick=tidy($('nick').value);if(!nick){$('txt').textContent='Indique d\'abord ton pseudo.';$('nick').focus();return false}try{localStorage.setItem('escadrille-pseudo',nick)}catch{}return true}
 function lobby(code=''){
  leave();state='menu';screen('Duel contre un ami','Trois rounds, un point par avion abattu, et un round décisif en cas d\'égalité. Toutes les armes sont débloquées : 2 crayons et 1 bombe par round.',
-  btn('host','Créer une partie','red')+'<input id="code" maxlength="5" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters" spellcheck="false">'+btn('join','Rejoindre')+btn('quit','Retour','link'));
- $('code').value=code;
+  '<label>Ton pseudo<input id="nick" maxlength="12" autocomplete="off" spellcheck="false"></label>'+btn('host','Créer une partie','red')+'<input id="code" maxlength="5" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters" spellcheck="false">'+btn('join','Rejoindre')+btn('quit','Retour','link'));
+ $('code').value=code;$('nick').value=nick;
 }
 function leave(){
  vs=false;const n=net;net=null;if(!n)return;clearInterval(n.iv);clearTimeout(n.to);try{n.peer?.destroy()}catch{}
 }
 let libp;const lib=()=>self.Peer?Promise.resolve():libp??=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='vendor/peerjs.min.js';e.onload=ok;e.onerror=()=>{libp=null;ko()};document.head.append(e)});
-const FAIL={site:`Le service de connexion est injoignable. Vérifie ta connexion, et ouvre le jeu à l'adresse ${SITE}`,code:'Aucune partie ouverte avec ce code. Vérifie-le, ou demande à ton ami de garder son jeu ouvert.',slow:'Les deux téléphones n\'arrivent pas à se joindre. Essayez sur le même wifi.',lost:'La connexion avec ton adversaire est coupée.'};
-function fail(k){leave();state='menu';screen(k==='lost'?'Partie interrompue':'Connexion impossible',FAIL[k],btn('lobby','Recommencer','red')+btn('quit','Retour à l\'accueil','link'))}
+const FAIL={site:`Le service de connexion est injoignable. Vérifie ta connexion, et ouvre le jeu à l'adresse ${SITE}`,code:'Aucune partie ouverte avec ce code. Vérifie-le, ou demande à ton ami de garder son jeu ouvert.',slow:'Les deux téléphones n\'arrivent pas à se joindre. Essayez sur le même wifi.',lost:' a quitté le duel, ou la connexion est coupée.'};
+function fail(k){const who=k==='lost'?rival():'';leave();state='menu';hud();screen(k==='lost'?'Partie interrompue':'Connexion impossible',who+FAIL[k],btn('lobby','Recommencer','red')+btn('quit','Retour à l\'accueil','link'))}
 async function connect(host,code){
  leave();audio();const me=net={host,code,win:0,lose:0,k:0,r:0,last:0};
  screen('Connexion',host?'Création de la partie…':'Recherche de la partie…',btn('quit','Annuler','link'));
@@ -546,7 +556,7 @@ function attach(me,c){
  me.conn=c;
  c.on('open',()=>{if(net!==me)return;me.open=true;clearTimeout(me.to);me.last=performance.now();
   me.iv=setInterval(()=>{if(net!==me)return;tell({t:'p'});if(!document.hidden&&performance.now()-me.last>8000)fail('lost')},1000);
-  if(me.host)launch(1)});
+  tell({t:'n',p:nick});if(me.host)launch(1)});
  c.on('data',d=>{if(net===me&&d&&typeof d==='object'){me.last=performance.now();hear(d)}});
  c.on('close',()=>{if(net===me&&me.open)fail('lost')});
 }
@@ -555,14 +565,16 @@ function tell(o){const c=net?.conn;if(c?.open)try{o.r=net.r;c.send(o)}catch{}}
 const ended=()=>net.k<3?Math.abs(net.win-net.lose)>3-net.k:net.win!==net.lose;
 function launch(k){let m;do m=R()*MAPS.length|0;while(m===net.m);net.r++;tell({t:'go',m,k});begin(m,k)}
 function begin(m,k){net.m=m;net.k=k;if(k===1)net.win=net.lose=0;net.a1=net.a2=false;net.seq=0;net.in=0;vs=true;mode='duel';drag=null;keys.clear();reset({wave:m+1});state='play';resume()}
+const rival=()=>net?.foe||'Adversaire';
 function setupV(){
  const p=G.p,h=net.host,A=[260,AH-260],B=[AW-260,260],[x,y]=h?A:B,[u,v]=h?B:A,a=Math.atan2(v-y,u-x);
  Object.assign(p,{x,y,a,v:200,tn:0,want:null,thr:.5,ctl:'',trail:[],inv:0});
- G.ace={name:'Adversaire',k:'dart',cols:FOES.kami.cols,hp:RES,top:RES,x:u,y:v,a:norm(a+Math.PI),v:200,bank:0,hit:0,trail:[],to:null};
+ G.ace={name:rival(),k:'dart',cols:FOES.kami.cols,hp:RES,top:RES,x:u,y:v,a:norm(a+Math.PI),v:200,bank:0,hit:0,trail:[],to:null};
  G.ammo=[Infinity,30,2];G.bombs=1;G.cdn=3;G.tick=0;G.lootT=5;G.banner=0;G.next=0;cam.x=x;cam.y=y;
 }
 // messages reçus : tout est borné, rien n'est affiché tel quel
 function hear(d){
+ if(d.t==='n'){net.foe=tidy(d.p);if(vs&&net.foe)G.ace.name=net.foe;return}
  if(d.t==='go'){if(!net.host){net.r=num(d.r,0,1e6)|0;begin(num(d.m,0,MAPS.length-1)|0,num(d.k,1,99)|0)}return}
  if(d.t==='again'){net.a2=true;if(net.a1&&net.host)launch(1);return}
  if(!vs||d.r!==net.r)return;
@@ -589,15 +601,16 @@ function overV(w){
  if(w>=0){net.win++;scraps(G.ace.x,G.ace.y,G.ace.cols,45);G.ace.hp=0}else net.lose++;
  state='over';G.lost=w<0;hud();if(w>0)snd(400,.8,'sine',.09,1200);else if(w<0)snd(300,.9,'sawtooth',.06,40);
  const end=ended(),won=net.win>net.lose,sc=`${net.win} à ${net.lose}`;
- if(end)screen(won?'Match gagné':'Match perdu',`Score final : ${sc}.`,btn('again','Revanche','red')+btn('quit','Quitter','link'));
- else screen(w>0?'Round gagné':w<0?'Round perdu':'Les deux avions sont abattus',`Score : ${sc}. ${net.k>=3?'Égalité : round décisif':'Prochain round'} dans un instant.`,btn('quit','Quitter','link'));
+ if(end)screen((won?nick:rival())+' gagne !',`${won?'Tu remportes':rival()+' remporte'} le match ${Math.max(net.win,net.lose)} à ${Math.min(net.win,net.lose)}.`,btn('again','Revanche','red')+btn('quit','Quitter','link'));
+ else screen(w>0?'Round gagné':w<0?'Round perdu':'Les deux avions sont abattus',`Score contre ${rival()} : ${sc}. ${net.k>=3?'Égalité : round décisif':'Prochain round'} dans un instant.`,btn('quit','Quitter','link'));
  const me=net,rd=net.r;if(net.host&&w!==0)setTimeout(()=>{if(net===me&&net.r===rd&&!ended())launch(net.k+1)},3500);
 }
 $('net').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)return;
+ if((n==='host'||n==='join')&&!named())return;
  if(n==='host')connect(true,newCode());
  if(n==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5)connect(false,c);else{$('txt').textContent='Le code comporte 5 caractères.';$('code').focus()}}
  if(n==='lobby')lobby();if(n==='quit')home();if(n==='back')resume();
- if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de ton adversaire.',btn('quit','Quitter','link'))}
+ if(n==='again'&&net){net.a1=true;tell({t:'again'});if(net.a2&&net.host)launch(1);else screen('Revanche','On attend la réponse de '+rival()+'.',btn('quit','Quitter','link'))}
  if(n==='share'&&net){const url=location.href.split('#')[0]+'#'+net.code,b=e.target;
   const copy=()=>navigator.clipboard.writeText(url).then(()=>b.textContent='Lien copié',()=>b.textContent=url);
   if(navigator.share)navigator.share({title:'Escadrille de papier',text:'Duel d\'avions en papier, code '+net.code,url}).catch(x=>{if(x.name!=='AbortError')copy()});else copy()}
@@ -758,7 +771,7 @@ function drawDuel(){
  }
  if(vs){
   if(G.blind>0&&state==='play'){g.globalAlpha=Math.min(1,G.blind*2)*.94;g.fillStyle='#14265c';for(const[x,y,q]of[[.2,.2,.2],[.78,.27,.24],[.45,.42,.17],[.14,.6,.22],[.85,.64,.2],[.5,.8,.24]]){g.beginPath();for(let i=0;i<40;i++){const u=i/40*T,m=q*Math.min(W,H)*(.8+.2*Math.sin(u*7)*Math.cos(u*3));g.lineTo(x*W+Math.cos(u)*m,y*H+Math.sin(u)*m)}g.fill()}g.globalAlpha=1}
-  if(state==='play'){const w=Math.min(W-60,340),l=(W-w)/2;g.fillStyle='#06232c';g.fillRect(l-3,H-25,w+6,14);g.fillStyle='#fff';g.fillRect(l,H-22,w*Math.max(0,G.res/RES),8);g.textAlign='center';label('Toi',W/2,H-32,18)}
+  if(state==='play'){const w=Math.min(W-60,340),l=(W-w)/2;g.fillStyle='#06232c';g.fillRect(l-3,H-25,w+6,14);g.fillStyle='#fff';g.fillRect(l,H-22,w*Math.max(0,G.res/RES),8);g.textAlign='center';label(nick+' (toi)',W/2,H-32,18)}
   if(G.cdn>0){g.textAlign='center';label(Math.ceil(G.cdn),W/2,H*.4,110);label('Ton avion est le blanc',W/2,H*.4+40,22);label(net.k>3?'Round décisif':'Round '+net.k,W/2,H*.4-105,40)}
  }
  if(state==='play'&&drag&&p.ctl==='touch'){const b=cv.getBoundingClientRect(),x=(drag.ox-b.left)/S,y=(drag.oy-b.top)/S;
@@ -797,6 +810,7 @@ function size(){
  S=Math.min(h/680,w/380);W=w/S;H=h/S;F=Math.min(W,720);L=(W-F)/2;cv.width=w*d;cv.height=h*d;
  if(G.p&&mode==='waves'){const m=o=>{o.x=L+(o.x-oL)/oF*F};[G.foes,G.shots,G.bul,G.loot].forEach(a=>a.forEach(m));G.foes.forEach(f=>f.x0=L+(f.x0-oL)/oF*F);m(G.p);G.p.y=Math.min(G.p.y,H-28);G.p.tx=G.p.ty=null}
 }
+visualViewport?.addEventListener('resize',()=>{if(document.activeElement?.tagName!=='INPUT')scrollTo(0,0)});
 let last=0;
 function loop(t){
  const dt=Math.min(.033,(t-last)/1000||.016);last=t;
@@ -809,7 +823,7 @@ const ro=new ResizeObserver(size);
 function boot(d){
  merge(d?.P);size();ro.observe(cv);home();
  if(d?.g){const{mode:m,...q}=d.g;mode=m||'waves';foe=mode==='duel'?q.wave-1:0;reset(q);state='pause';menu('Pause','Partie retrouvée : '+$('lab').textContent.toLowerCase()+' '+G.wave+', '+G.score+' points.','Reprendre')}
- const c=/^#([A-Z0-9]{5})$/.exec(location.hash);if(c){try{history.replaceState(null,'',location.pathname)}catch{}lobby(c[1]);$('txt').textContent='Touche Rejoindre pour entrer dans la partie de ton ami.'}
+ const c=/^#([A-Z0-9]{5})$/.exec(location.hash);if(c){try{history.replaceState(null,'',location.pathname)}catch{}lobby(c[1]);$('txt').textContent='Indique ton pseudo, puis touche Rejoindre pour entrer dans la partie de ton ami.'}
  requestAnimationFrame(loop);
 }
 const hot=window.claude?.hot;
